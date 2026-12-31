@@ -1,0 +1,30 @@
+{
+  "title": "Alternation Hierarchies on Infinite Words over Group Bases",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-31",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We decide covering, separation, membership and finite-tree realizability for the positive and Boolean alternation hierarchies on infinite words with group predicates on finite intervals. The algorithm is uniform in the level k ≥ 1. It applies unconditionally to explicitly given finite group bases, length congruences (MOD), all finite abelian groups (Ab), finite p-groups (Gₚ) uniformly in the prime p, and all finite groups (G). For MOD it computes a sufficient modulus. More generally, it suffices to decide whether every admissible group morphism maps some word of a given regular language to the identity. For fixed automata and level, one finite family of positive tests determines all finite trees of comparisons and agreements. The proof constructs a common period for several successors by aligning cuts whose two factors may have nontrivial group values. For all finite solvable groups (Gₛₒₗ) we prove a seven-way algorithmic equivalence with the open problem of computing prosolvable closures in free groups. We decide the obstruction test over all abelian refinements of a fixed quotient and exhibit failures at arbitrarily large derived length. Basis membership alone leaves level-one membership undecidable for selected prime cycles and for a decidable pseudovariety of metabelian groups.",
+  "keywords": [
+    "infinite words",
+    "alternation hierarchies",
+    "group languages",
+    "covering",
+    "separation",
+    "Büchi automata",
+    "prosolvable closure"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "language": "eng"
+}

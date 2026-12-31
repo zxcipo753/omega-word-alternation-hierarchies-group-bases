@@ -1,0 +1,3004 @@
+\documentclass[11pt,twoside]{article}
+\usepackage[a4paper,width=158mm,top=25mm,bottom=26mm,headheight=14pt,
+            headsep=7mm,footskip=12mm,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,
+  pdftitle={Alternation Hierarchies on Infinite Words over Group Bases},
+  pdfauthor={Qian Peng and Peiwei Wu},bookmarksnumbered=true}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{cor}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[lemma]{Example}
+\newcommand{\Gsol}{\mathbf{G}_{\mathrm{sol}}}
+\newcommand{\Gp}{\mathbf{G}_p}
+\newcommand{\Gall}{\mathbf{G}}
+\newcommand{\Ab}{\mathbf{Ab}}
+\newcommand{\MOD}{\mathrm{MOD}}
+\newcommand{\Ntest}{\mathcal N_{\mathcal G}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\sect}[1]{Section~\ref{#1}}
+\newcommand{\sects}[2]{Sections~\ref{#1}--\ref{#2}}
+\setlength{\emergencystretch}{1.7em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\makeatletter
+\def\ps@paper{%
+  \def\@oddhead{\small\itshape Alternation hierarchies on infinite words over group bases\hfil\normalfont\small\thepage}%
+  \def\@evenhead{\small\thepage\hfil\itshape Qian Peng and Peiwei Wu}%
+  \let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
+\pagestyle{paper}
+\title{\Large\bfseries Alternation Hierarchies on Infinite Words\\[2pt] over Group Bases}
+\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 31, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We decide covering, separation, membership and finite-tree realizability
+for the positive and Boolean alternation hierarchies on infinite words
+with group predicates on finite intervals. The algorithm is uniform in
+the level $k\ge 1$. It applies unconditionally to explicitly given finite
+group bases, length congruences ($\MOD$), all finite abelian groups
+($\Ab$), finite $p$-groups ($\Gp$) uniformly in the prime $p$, and all
+finite groups ($\Gall$). For $\MOD$ it computes a sufficient modulus.
+More generally, it suffices to decide whether every admissible group
+morphism maps some word of a given regular language to the identity.
+For fixed automata and level, one finite family of positive tests
+determines all finite trees of comparisons and agreements. The proof
+constructs a common period for several successors by aligning cuts
+whose two factors may have nontrivial group values.
+For all finite solvable groups ($\Gsol$) we prove a seven-way algorithmic
+equivalence with the open problem of computing prosolvable closures in
+free groups. We decide the obstruction test over all abelian refinements
+of a fixed quotient and exhibit failures at arbitrarily large derived
+length. Basis membership alone leaves level-one membership undecidable
+for selected prime cycles and for a decidable pseudovariety of
+metabelian groups.
+\end{abstract}
+
+\section{Introduction}\label{intro}
+
+Consider a stream over $\{a,b\}$ in which a $b$ is allowed only after
+an even number of letters. A single marked $b$ with an odd-length prefix
+detects a violation. On the periodic stream $(ab)^\infty$ every $b$
+violates the rule, whereas on $(ba)^\infty$ none does. Both periods
+have even length. Moving the start of a period past one letter changes
+what the test sees, even though a full turn restores the initial parity.
+
+The same issue arises with any finite group in place of parity. A test
+can read the ordered product on a finite interval. An infinite suffix has no final
+group value. When several tests are to hold of the same
+stream, a choice of where to cut its period must work for all of them.
+We ask how much finite information suffices to make such choices at
+a prescribed level of the alternation hierarchy.
+
+\subsection{Intervals and levels}
+
+Fix a finite alphabet $A$. A \emph{group basis} $\mathcal G$ is a
+Boolean algebra of languages on $A^*$ closed under left and right word
+quotients, each of whose members is recognized by a finite group.
+A \emph{coordinate} is a morphism $\eta:A^*\to H$ into a finite group
+with every fiber in $\mathcal G$. We take its image as codomain.
+With this convention, finite products are again coordinates.
+
+For a regular language $V\subseteq A^*$, consider the neutral-element test
+\begin{equation}\label{eq:neutral}
+ \Ntest(V)\quad\Longleftrightarrow\quad
+ \forall\,\text{coordinates }\eta\ \ \exists v\in V\quad\eta(v)=1.
+\end{equation}
+The word may depend on the coordinate. For instance, with one letter
+and all finite $3$-groups, the odd lengths pass the test. Each image
+of the letter has odd order, but no odd length is divisible by every
+power of three. Separation for $\mathcal G$ suffices to decide
+\eqref{eq:neutral} by testing whether $\{\varepsilon\}$ can be separated
+from $V$.
+
+Write $P_i=\Sigma_i(\mathcal G)$ and $B_i=\mathcal B\Sigma_i(\mathcal G)$,
+distinguishing finite words in $A^*$ from streams in $A^\omega$ by
+the sort of the argument. On finite words $P_0=B_0=\mathcal G$.
+On streams level zero consists of the two constants. For $i>0$,
+$P_i$ consists of finite unions of marked products
+\begin{equation}\label{eq:grammar}
+ U_0 a_1 U_1\cdots a_m U_m,\qquad
+ m\ge 0,\quad a_b\in A,\quad U_b\in B_{i-1}.
+\end{equation}
+On a stream the last gap alone has stream sort. On a finite word all
+gaps have finite sort. Set $B_i=\operatorname{Bool}(P_i)$, and allow
+empty unions. In the half-level numbering of concatenation hierarchies,
+$P_i$ is level $i-\tfrac12$ and $B_i$ is level $i$.
+
+Equivalently, a test can use one joint coordinate to annotate each position by the
+product strictly before it. One can then use the ordinary marked
+products on the decorated alphabet, fixing also the total product
+in the finite sort. Indeed, after fixing the states at the markers,
+a finite gap starting in state $x$ and ending in state $y$ has product
+$x^{-1}y$. A marker $a$ advances $x$ to $x\eta(a)$. Changing the initial
+state left-translates all the annotations. Induction in
+\eqref{eq:grammar} therefore translates in both directions by taking
+the finite union over boundary states and Boolean combinations within
+each fiber. This argument uses no final state for the infinite gap.
+
+\subsection{A single family of tests}
+
+A \emph{cover} of $K$ against $L_1,\ldots,L_d$ is a finite family of
+languages whose union contains $K$ and each of whose members misses at
+least one $L_i$. One obstacle gives separation. The single obstacle
+$A^\omega\setminus K$ gives membership because each class is closed
+under finite union. With several obstacles, separate choices of witnesses
+can be misleading. Take $K=\{a,b\}^\omega$ and forbid the two constant
+streams, each as a singleton. Neither singleton can be separated from
+$K$. Yet the two tests for occurrence of $a$ and occurrence of $b$
+form a cover. A witness against covering must account for all obstacles
+at once.
+
+A comparison from $x$ to $y$ requires that every positive test true
+at $x$ hold at $y$. Agreement requires the reverse implication as well.
+We allow points of the compact space of regular truth vectors, defined
+below, so that satisfaction of all finite sets of constraints suffices.
+A finite rooted tree specifies one label at each vertex and one
+comparison or agreement on each outward edge. Each vertex must have a
+\emph{single} representative for all its incident edges.
+
+\begin{theorem}[Uniform transfer]\label{thm:transfer}
+Suppose \eqref{eq:neutral} is decidable on regular languages over $A$.
+Given $k\ge1$ and B\"uchi automata for $K,L_1,\ldots,L_d\subseteq A^\omega$,
+one algorithm decides covering by $P_k$ and by $B_k$ and constructs
+a cover in every affirmative case. In particular it decides separation
+and membership in both classes.
+
+For the simultaneous labels of the automata it computes a finite
+family of $P_k$ tests and all realized pairs of a label and a truth
+vector. Inclusion of the true tests for comparison and equality for
+agreement decide realizability of every finite rooted tree at level $k$.
+The same family works for every choice of regions recognized by the
+labels, with no bound on tree height or branching.
+\end{theorem}
+
+\begin{cor}[Effective bases]\label{cor:effective}
+All conclusions hold unconditionally for an explicit finite joint
+table, for $\MOD$ with a computable sufficient modulus, for $\Ab$,
+for $\Gp$ uniformly in the prime $p$, and for $\Gall$. More generally
+one can compute a sufficient joint coordinate for the given labels
+and level under the hypothesis of Theorem~\ref{thm:transfer}.
+\end{cor}
+
+Here $\MOD$ allows all length residues. For a class of finite groups
+we allow every assignment of letters to a group in the class.
+The symbols $\Ab$, $\Gp$, $\Gall$ and $\Gsol$ denote, respectively,
+all finite abelian groups, all finite $p$-groups, all finite groups and
+all finite solvable groups.
+
+For $\Gsol$ the corresponding unconditional decision problem remains
+open. We prove a seven-way equivalence with Steinberg's question about
+computing generators of prosolvable closures in finite-rank free
+groups~\cite{MO}. Even Boolean level-one membership of binary safety
+languages, or positive level-one membership of their complements,
+would suffice. We decide a matrix test simultaneously for all abelian
+refinements of each fixed solvable quotient. Rank-two examples first
+fail at arbitrarily large derived length. There are also binary
+safety languages at solvable level one that escape every finite level
+at a prescribed derived-length cutoff.
+
+The distinction between deciding \eqref{eq:neutral} and deciding
+membership in $\mathcal G$ is essential. We construct a fixed binary
+basis of selected prime-cyclic coordinates with decidable basis
+membership but undecidable level-one membership on streams. The same
+failure occurs with all assignments to a decidable pseudovariety of
+metabelian groups. Neither example settles the case of $\Gsol$.
+
+\subsection{The input to the group test}
+
+Every member of the basis is recognized by a coordinate. Indeed,
+the syntactic congruence of a language identifies words interchangeable
+in every two-sided context. Its classes are Boolean combinations of the
+finitely many distinct two-sided quotients. Its monoid is a quotient of
+the image of any recognizing morphism, hence a group here. These classes
+also justify the separation test above. Any separator containing
+$\varepsilon$ contains the identity fiber of its syntactic morphism.
+
+We can enumerate the coordinates using only \eqref{eq:neutral}.
+For each finite group table and generating tuple, let $\theta$ be the
+corresponding morphism. Retain it exactly when \eqref{eq:neutral}
+fails on $A^*\setminus\theta^{-1}(1)$. Necessity follows by using
+$\theta$ itself. Conversely, such a failure gives a coordinate $\eta$
+with $\ker\eta\subseteq\ker\theta$, where kernels mean identity fibers.
+If $\eta(u)=\eta(v)$, append to both words a word mapping to their
+common inverse. The kernel inclusion gives $\theta(u)=\theta(v)$.
+Thus $\theta$ factors through $\eta$ and every fiber belongs to the
+basis. The other calls to the test concern regular languages that
+record group values of words meeting many simultaneous demands.
+Even when a comparison uses two marked slots, these calls stay on $A$.
+
+\subsection{Prior work and the common period}
+
+For the trivial basis, the connection between marked products and
+first-order alternation on infinite words goes back to Perrin and
+Pin~\cite{PP}. Pierron, Place and Zeitoun~\cite{PPZ}
+decided $\Sigma_2$- and $\Sigma_3$-separation and
+$\mathcal B\Sigma_2$-membership on infinite words with order and letter
+predicates. Positive membership follows by separation from the
+complement. Place and Zeitoun~\cite[Remark~7.9]{Succ} also discuss
+covering at these low levels. On finite words, their group-basis
+algorithms~\cite[Theorem~8]{PZ} treat levels $1/2$, $1$ and $3/2$
+under decidable separation for the basis.
+
+Our finite-word work~\cite{F} uses regular traces and graded comparison
+trees. Our treatment of infinite words with the trivial basis~\cite{I}
+uses rotations and a distinguished cut. The argument with two
+precisions and repeated lifting of cuts has antecedents in Li and
+ChatGPT~\cite{L}. Wu and Zhao~\cite{W} independently study pointlike
+sets at integer levels of finite-word dot-depth. For the converse
+reductions, the graph constructions of~\cite{F} and the use of layers
+for partial permutations in Etedadialiabadi and Gao~\cite{EG} motivate
+our binary encoding. We give all the arguments used here, including
+the finite comparison theorem and the graph and product constructions.
+No decision theorem from these preprints is required.
+
+The parity example identifies the difficulty in combining the two
+sorts. A comparison can move a period boundary. To compare the new
+tail we must keep both pieces of the cut, yet the lower-level test
+must see their product. Two odd pieces, for instance, have neutral
+product. Requiring each piece to be neutral would lose that cut.
+We first align the periods and then arrange one block for each
+required successor inside a common period. A finite certificate
+records how to repeat this construction. Its finite-word conditions
+lead to the graded trees, whose completeness occupies the middle of
+the proof. The last part identifies exactly which group computations
+supply the algorithm and where the converse reductions apply.
+
+\section{Finite labels and the two compact spaces}\label{compact}
+
+If $A$ is empty there are no streams. The empty cover and empty label structure
+suffice. Henceforth $A$ is nonempty.
+
+\subsection{Reading a stream in finite blocks}
+
+For each of the given B\"uchi automata we record on a finite block the relation of
+triples $(q,b,q')$ saying that some run segment goes from $q$ to $q'$ with $b=1$ if
+an arrival state of the segment is accepting and $b=0$ otherwise. The initial state
+of the segment contributes no visit. Both bits are retained when different runs give
+different answers. Composition joins endpoints and takes disjunction of the bits. We
+include a nonemptiness bit, so the identity label isolates the empty word. Write
+$\mu:A^*\to M$ for the resulting finite monoid morphism.
+
+The infinite label $\nu$ in a finite set $N$ records acceptance from each state.
+Finite labels act on these vectors by existential reachability, ignoring finite
+visits. For a nonempty label $m$, let $\operatorname{Inf}(m)$ be the vector for
+infinitely many successive blocks of label $m$. In each component it tests
+reachability of a cycle with a positive edge in the graph of triples for $m$. A path
+with infinitely many positive edges repeats such an edge infinitely often, and
+conversely the cycle can be repeated. Compatible paths concatenate to runs, even when
+the blocks vary. These are the finite product, mixed product and infinite iteration
+of the recognizing two-sorted algebra.
+
+For any finite product of label systems, the label of the intervening block colors
+each pair of boundaries of a stream. There is an infinite homogeneous subsequence.
+Successively fix a position and thin the remaining infinite set to one outgoing
+color, then retain an infinite subsequence of fixed positions of the same color. The
+common label $e$ satisfies $e^2=e$. Absorbing one such block in the stem gives
+$se=s$. Thus the languages
+\begin{equation}\label{eq:linked}
+ \mu^{-1}(s)\big(\mu^{-1}(e)\big)^\omega,\qquad se=s,\quad e^2=e,\quad
+ e\text{ nonempty},
+\end{equation}
+cover the streams. Their vectors are $s\operatorname{Inf}(e)$. Here the power of a
+language permits arbitrary successive blocks. Each language in \eqref{eq:linked} has
+a B\"uchi automaton guessing boundaries and requiring infinitely many completed
+blocks. Since the vector determines acceptance, the union over the rejecting pairs
+gives the complement. Union, finite-prefix concatenation and emptiness are effective
+by disjoint choice, guessing a cut and reachable-cycle detection. These facts also
+give intersection and inclusion. In particular every test in \eqref{eq:grammar} is
+effective.
+
+\paragraph{Algebraic input.} The same algorithm accepts a finite recognizing
+$\omega$-semigroup, or the corresponding Wilke tables for finite products, mixed
+action and iteration of nonempty elements. With the empty-word identity adjoined and
+the nonemptiness bit retained, each stream fiber is the union of \eqref{eq:linked}
+over the linked pairs evaluating to its label. For an $\omega$-semigroup this follows
+by grouping into the stem and successive loop blocks. For finite Wilke tables the
+same rule is well defined directly.
+
+Given two infinite factorizations with linked labels $(s,e),(t,f)$, choose strictly
+interlaced subsequences of their boundaries. By finite coloring of pairs one can thin
+to interlaced boundaries with constant cross-labels $a,b$. More explicitly, take
+$i_r<j_r<i_{r+1}$ from the respective sets and color $r<r'$ by the labels from $i_r$
+to $j_{r'}$ and from $j_r$ to $i_{r'}$. Taking alternate indices of a homogeneous
+subsequence for the two kinds gives successive cross-labels $a,b$. Then $sa=t$,
+$tb=s$, $ab=e$, $ba=f$. The Wilke rotation identity gives
+$s\operatorname{Inf}(ab)=sa\operatorname{Inf}(ba)=t\operatorname{Inf}(f)$. This
+proves independence, and the construction by \eqref{eq:linked} is effective. To
+retain prescribed external labels, take all their fiber automata in the simultaneous
+input and project the resulting finite truth structure back to the external labels.
+
+This also explains the constants at level zero. If the finite images of nonempty
+words form a group, the only idempotent for a loop is its identity. For any image $s$
+choose nonempty blocks with images $s$ and $s^{-1}$. Rotation of their product gives
+$s\operatorname{Inf}(1)=\operatorname{Inf}(1)$. All streams therefore have one label
+in a pure group recognizer. The finite intervals in \eqref{eq:grammar} still see
+every prescribed group coordinate.
+
+\subsection{Limits, cuts and iteration}
+
+Let $W$ be the closure of the finite words in the product of all finite monoid
+quotients, and $X$ the closure of streams in the truth coordinates of all regular
+stream languages. There are countably many coordinates in each case, up to renaming.
+Diagonal subsequences give compact metrizable spaces with clopen bases. Ordinary
+words embed, since single finite words and prescribed finite prefixes can be tested.
+Each regular language extends to a clopen, denoted by the same name, and compactness
+gives the converse by finite unions of cylinders.
+
+Write $\gamma:W\to H_{\mathcal G}$ for the simultaneous map into all group
+coordinates, taking the compact image as codomain. This is a group, since inverses
+are limits of positive powers. For any regular $V$,
+\begin{equation}\label{eq:compactN}
+         \Ntest(V)\ \Longleftrightarrow\
+            1\in\gamma(\overline V).
+\end{equation}
+Indeed, a finite set of the closed conditions $\eta(w)=1$ on $\overline V$ can be
+tested by the product coordinate. Compactness gives the forward implication.
+Conversely, each fiber is clopen, so if it meets $\overline V$ it meets $V$.
+
+Multiplication on $W$, the action $W\times X\to X$, and iteration $w\mapsto w^\infty$
+on $W\setminus\{\varepsilon\}$ are continuous by the label computations. We reserve
+$w^\infty$ for stream iteration and write $w^\omega$ for the \emph{finite-sort} limit
+of $w^{r!}$, which is idempotent by eventual periodicity in each finite coordinate.
+In particular
+\[
+ w^\omega w^\infty=w^\infty,\qquad (w^\omega)^\infty=w^\infty,\qquad
+ (uv)^\infty=u(vu)^\infty\quad(uv\ne\varepsilon).
+\]
+These identities follow from grouping and rotation for ordinary blocks and passage to limits.
+
+Every $x\in X$ is $s p^\infty$ with $p^2=p\ne\varepsilon$, $sp=s$ in $W$. At each
+finite precision an ordinary stream agrees with $x$ on the chosen tests. By
+\eqref{eq:linked} we can replace its tail by repetitions of a single loop without
+changing any of these answers. Replace each such loop by its factorial power and
+absorb it into the stem before taking a subsequential limit. The nonemptiness bit
+persists.
+
+Products of clopens of compatible sorts are clopen. Their compact images are closures
+of the ordinary products by density, and the ordinary products are regular.
+Consequently any specified finite factorization of a limit can be lifted along its
+approximants, with all factors converging. For each choice of clopen neighborhoods of
+the factors, the approximants eventually lie in their product. Taking successively
+smaller neighborhoods, increasing the precision only after the corresponding
+threshold, gives the desired lifts. Finitely many factorizations can be lifted along
+the same approximants. In particular, two cuts of a finite-sort word are comparable.
+If $xy=uv$, then either $u=xz,\ y=zv$ or $x=uz,\ v=zy$ for some $z\in W$. Lift both
+cuts to ordinary words, pass to a fixed order and take a limit of the intervening
+factors.
+
+\subsection{Positive preorders and factorization}
+
+Write $x\le_i y$ for preservation of every $P_i$ test in the appropriate sort, and
+$x\sim_i y$ for mutual preservation. At level zero the preorder is equality of
+$\gamma$ on $W$, and the universal relation on $X$. These are closed preorders.
+Classes form a compact metrizable space of truth vectors ordered by inclusion, with
+closed order.
+
+We first show why the preorders respect products. Write $\operatorname{Pol}$ for the
+operation of forming finite unions of marked products, as in \eqref{eq:grammar}. For
+a pair of lattices of regular
+languages containing the constants, assume closure under finite left quotients in
+both sorts and finite right quotients in the finite sort. Also assume that each
+stream test on $u x$ is a finite union of boxes of a finite and a stream test of the
+respective lattices. The analogous finite product property holds by using the
+finitely many left and right quotients. More generally, for a relation on finitely
+many pieces with finitely many distinct sections in each variable, all in the given
+lattices, partition each variable by its section truth vectors. For a successful
+tuple of cells, take in each variable the intersection of the sections true there.
+The product of these intersections is a box containing the tuple. Changing one
+coordinate at a time preserves success. This proves the box assertion whenever the
+section condition holds. Regular tests have finitely many sections by their finite
+label systems.
+
+The base satisfies these properties. Polynomial closure preserves them. In a quotient
+by a letter, the letter either belongs to the outer gap or consumes the outer marker
+when the adjacent gap permits the empty word. For a cut into two pieces distribute
+the markers between them and split the crossing gap by its box description. A fixed
+word in one piece then gives the required sections.
+
+For intersection interleave the marker lists, allowing coincidences of equal letters.
+Each old gap is a product of new gaps and intervening fixed letters. Repeated box
+decompositions turn its condition into a finite union of local tests. Intersect the
+tests on each new gap. Boolean closure also preserves the properties, since boxes
+complement into unions of boxes using complementary factors. This proves the
+properties by induction and gives product compatibility of $\le_i$, first on ordinary
+products and then on compact sorts by the finite box descriptions.
+
+Nested marked products of positive languages flatten by distribution. Ordinary
+concatenation of positive languages at $i>0$ is available by singling out the last
+letter of a nonempty left factor, using its right quotient, and adding the empty-left
+case if permitted. Moreover
+\begin{equation}\label{eq:coPol}
+         P_i=\operatorname{Pol}(\operatorname{co}P_{i-1}),
+\end{equation}
+where $\operatorname{co}$ takes complements in each sort. At $i=1$ this is immediate.
+For $i>1$ the gap lattice on the right contains $B_{i-2}$, so its polynomial closure
+contains $P_{i-1}$ and its complements. The lattice and flattening properties give
+the inclusion of the left side, and the other inclusion follows from the gap classes.
+In particular $x\le_i y$ implies $x\sim_{i-1} y$.
+
+\begin{lemma}[Lifting cuts]\label{lemma:cut}
+For $i>0$, if $xy\le_i z$ there is a factorization $z=x'y'$ with $x\le_i x'$ and
+$y\le_i y'$. The same holds for $xay$ keeping the marked letter $a$.
+\end{lemma}
+\begin{proof}
+For finite lists of true tests on the factors, concatenate their conjunctions, using
+the marker if specified. The closed space of cuts of $z$ now has the finite
+intersection property. Iteration gives any finite number of cuts.
+\end{proof}
+
+At level one the successors of $\varepsilon$ are exactly the words of group value
+one. The successors of $a$ are exactly the words $xay$ with $\gamma(x)=\gamma(y)=1$.
+The marked cut rule gives necessity and product compatibility gives sufficiency. At
+higher indices either atom has only itself as successor. Indeed $B_1$ tests absence
+of letters and of two marked positions, and can isolate each such word.
+
+\begin{lemma}[Insertion]\label{lemma:insert}
+For $i>0$ on $W$,
+\begin{equation}\label{eq:insertion}
+       v\le_{i-1}w\quad\Longrightarrow\quad
+       w^{\omega+1}\le_i w^\omega v w^\omega .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Consider a product from \eqref{eq:coPol} with $m$ marks that holds at $w^{\omega+1}$.
+Let $d$ be a common idempotent exponent of a finite recognizer of the entire product.
+It succeeds on $w^{(m+2)d+1}$. One of the copies in positions $ad+1$, $1\le a\le
+m+1$, contains no mark. This also holds for limit words by lifting to ordinary
+repeated blocks and passing to a subsequence with the same copy and gap and
+convergent pieces. If the copies are empty there can be no marker, and we use the
+unique gap. Replacing that copy by $v$ preserves its gap by downward closure and
+compatibility. Both outside exponents are positive multiples of $d$, proving
+\eqref{eq:insertion}.
+\end{proof}
+
+\begin{lemma}[Iteration and neutral powers]\label{lemma:power}
+For every $i\ge0$, the following implications hold.
+\begin{equation}\label{eq:powers}
+ \begin{split}
+ w\sim_i v,\ w,v\ne\varepsilon &\Longrightarrow w^\infty\sim_i v^\infty,\\
+ \gamma(w)=1 &\Longrightarrow w^\omega w\sim_i w^\omega .
+ \end{split}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a coordinate $\theta$ and marker bound $h$. Start with the finite type $\theta$
+and the constant stream type. At depth $a>0$ record the set of all tuples of at most
+$h$ markers and depth-$(a-1)$ gap types, including the zero-marker tuple. These
+finite types have $B_a$ cells by induction. Every finite list of $B_i$ tests is
+determined by such a type at depth $i$ for a sufficiently large $h$ and joint
+coordinate. Refining the coordinate or increasing $h$ refines all earlier
+information. Product types are determined by the types of the pieces, by splitting
+the crossing gap recursively. These assertions extend by continuity.
+
+Two nonempty ordinary blocks with the same type give the same type on infinite
+repetitions. We prove this by induction on depth. In every block with markers match
+the entire local tuple, use the zero-marker data for intervening whole blocks and the
+induction hypothesis for the infinite remainder. Combining the gap types proves both
+inclusions. Approximation by ordinary blocks proves the first part of
+\eqref{eq:powers}.
+
+For the second part the powers of a block with $\theta$-value one have constant
+depth-$a$ type for all exponents at least $T_a$, where $T_0=0$ and
+$T_a=h+(h+1)T_{a-1}$. Indeed at most $h$ distinct blocks carry markers. Match those
+blocks, and match each intervening count of unmarked blocks exactly below $T_{a-1}$
+and by any count at least $T_{a-1}$ otherwise. More explicitly, if $b\le h$ blocks
+are marked, the minimum number needed after truncating each of the $b+1$ counts at
+$T_{a-1}$ is at most $b+(b+1)T_{a-1}\le T_a$. There is a count at least $T_{a-1}$,
+since otherwise the original exponent would be below $T_a$. Any excess in the new
+exponent goes into one such gap. The gap types agree by induction. The argument
+passes to limit blocks by approximation in the identity fiber. This proves
+\eqref{eq:powers}. For a letter of odd length in the parity coordinate, $w^\omega w$
+and $w^\omega$ already differ at level zero.
+\end{proof}
+
+\section{Comparing periods with a group coordinate}\label{rotation}
+
+A long prefix can hide a change of tail. For example $(ab)^\infty$ and $(ab)^m
+a^\infty$ have the same ordinary scattered subwords through length $m$, although only
+the former has infinitely many occurrences of $b$. When a comparison changes the
+tail, we need to locate its boundary inside the old period. The first step is to
+complete several cuts at one common boundary. Equality of group values alone would
+give no control over the two intervening pieces.
+
+\begin{lemma}[Completion of cuts]\label{lemma:completion}
+Suppose $p^2=p\ne\varepsilon$ and consider a finite or countable sequence of
+successive finite-sort cuts in $p^\infty$, with cumulative prefixes $u_i$, remainders
+$z_i$ and coherent intervening products $t_{ij}$ for $i<j$. Thus $u_j=u_it_{ij}$,
+$z_i=t_{ij}z_j$ and $t_{ij}t_{jh}=t_{ih}$ for $i<j<h$. There are completions $r_i$
+such that
+\begin{equation}\label{eq:complete}
+ u_i r_i=p,\qquad r_i p=r_i,\qquad z_i=r_i p^\infty,\qquad r_i=t_{ij}r_j.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For finitely many cuts approximate $p$ by ordinary nonempty blocks with idempotent
+images at increasing finite precisions. Lift the cuts to their infinite repetitions.
+End all completions at the same block boundary at least one full block past the last
+cut. At the chosen precision the entire prefix has the idempotent block label. Each
+completion ends with at least one full block, so an extra copy changes no completion
+label. Limits give \eqref{eq:complete}. The finite intersection
+property gives the countable assertion.
+\end{proof}
+
+\begin{lemma}[The last gap]\label{lemma:last}
+If $p^2=p\ne\varepsilon$, $i>0$, $p\le_i d$ and $z\le_{i-1}p^\infty$, then
+\begin{equation}\label{eq:last}
+               p^\infty\le_i d z.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For any true product \eqref{eq:coPol}, apply \eqref{eq:complete} just after the last
+marker. All markers now fit into $p$, and the last gap is $r p^\infty$. Replacing the
+latter by $r z$ preserves its test by downward closure. With no markers use $p
+p^\infty=p^\infty$ directly. This gives $p^\infty\le_i pz\le_i dz$.
+\end{proof}
+
+In the application the direction of a comparison reverses one level
+down. A cut lifted in this direction may end inside a turn of the period.
+The next lemma recovers a comparison with a whole turn starting at that cut.
+
+\begin{lemma}[Rotation]\label{lemma:rotation}
+If $p,f$ are nonempty idempotents, $bf=b$ and $b f^\infty\le_i p^\infty$ with $i>0$,
+there exist $u,r$ with
+\begin{equation}\label{eq:rotate}
+        ur=p,\quad rp=r,\quad b\le_i u,\quad f\le_i q=ru.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We lift the cut after $b$ and then successive copies of $f$, retaining comparison
+with $f^\infty$ on the remainder. Equation~\eqref{eq:complete} supplies coherent
+completions. Along a subsequence the prefixes and completions converge to $u,r$. By
+the homogeneous subsequence argument in \sect{compact}, successively at each finite
+precision and then diagonally, products between any two sufficiently late selected
+boundaries converge to a single idempotent $t$. Passing to limits gives
+\[
+ ur=p,\quad rp=r,\quad ut=u,\quad tr=r,\quad b\le_i u,\quad
+ f\le_i t,\quad f^\infty\le_i r p^\infty.
+\]
+Indeed $bf^a=b$ and $f^a=f$ for $a>0$. Thus $q^2=q$ and $tq=qt=q$. The factor $t$ may
+cover only part of a turn. It remains to pass from $f\le_i t$ to $f\le_i q$.
+
+Write $d=i-1$. At $d=0$ we have $q\le_0 f$ since idempotents have group value one.
+For $d>0$, $q$ is a prefix of $r p^\infty\le_d f^\infty$. The cut rule and
+\eqref{eq:complete} give $q\le_d v$ with $f=v c$. Keeping $v$ as a prefix avoids any
+assumption of global aperiodicity. Since $t\sim_d f$, we have $q\sim_d f q f$. In the
+monoid modulo $\sim_{d-1}$ set $E=[f]$, $Q=[q]=[v]$. Then
+\[
+          E=Q[c],\quad Q=E Q E,\quad E^2=E,\quad Q^2=Q.
+\]
+Consequently $Q=QE=Q^2[c]=E$, and $E[c]=E$. Applying \eqref{eq:insertion} to $f
+c\le_{d-1} f$ gives $f\le_d f c f$. It follows that
+\[
+ q\sim_d f q f\ \le_d\ f q f c f\ \sim_d\ f q c f
+      \ \le_d\ f v c f=f .
+\]
+The middle equivalence uses $q f\sim_d q$. Thus in all cases $q\le_{i-1} f$. Now
+\eqref{eq:insertion} gives $f\le_i f q f\le_i t q t=q$, proving \eqref{eq:rotate}.
+Only $rp=r$ was needed for the completion. In particular $pu=u$ was never assumed.
+\end{proof}
+
+\subsection{Aligning the two pieces of a period}\label{alignment}
+
+Assume $k\ge3$. Put $\ell=k-1$, $j=k-2$ and use brackets for $\sim_j$ classes. A
+normalized cut of an idempotent $p$ is $p=uv$ with $pu=u,\ vp=v$. Its opposite
+product $vu$ is idempotent. Any cut $p=ab$ normalizes to $(pa,bp)$, with opposite
+product $(ba)^2$.
+
+The set of rotations is unchanged by rotation. Indeed if $q=vu=cd$ with normalized
+cuts, comparability gives either $v=cz,\ d=zu$ or $c=vz,\ u=zd$. In the first case
+$p=(uc)z$ and $dc=zuc$. In the second $p=z(dv)$ and $dc=dvz$. Normalization preserves
+the idempotent $dc$. The cut $q=vu$ also rotates back to $p$.
+
+The set of rotation classes of $p$ is compact. Choose a maximal one $e$. For example
+maximize a sum of its positive truth bits with strictly positive summable weights.
+Move the corresponding initial piece into the stem by the rotation identity,
+absorbing one turn. Now $[p]=e$. If another nonempty idempotent $p^\prime$ has the
+same class, every rotation of $p'$ is dominated by a rotation of $p$ at $j$, by
+lifting a normalized cut and normalizing on the receiving side. Multiplication by the
+receiving idempotent on the outside preserves the inequalities since the original
+factors were normalized. Thus $e$ remains maximal at every such $p'$.
+
+We now take $b,f$ as in Lemma~\ref{lemma:rotation} at index $\ell$.
+For the simultaneous construction we will need both factors of the
+new cut in specified classes. Even in a group, the two products $xy$
+and $yx$ do not determine the two factors. In a group of order two
+both $(1,1)$ and $(g,g)$ for $g\ne1$ have both products equal to one.
+The inequalities obtained by lifting the cut supply the missing information.
+
+Apply \eqref{eq:rotate} at $\ell$. The cut $q=r(pu)$ is normalized, with opposite
+product $p$. Since $q\sim_j f$, lift that cut to $f$ and normalize, obtaining
+$f=\alpha \beta$, $f \alpha =\alpha$, $\beta f=\beta$, $[r]\le [\alpha]$,
+$[pu]\le[\beta]$. The rotation $g=\beta \alpha$ dominates $e$ and is itself dominated
+by a rotation of $q$. Maximality gives $[g]=e$. Moreover
+\begin{equation}\label{eq:align}
+              [\alpha]=[r],\qquad [\beta]=[pu].
+\end{equation}
+To see this in the ordered quotient let $a=[r], b_0=[pu], c=[\alpha], d_0=[\beta]$.
+We have $a\le c,\ b_0\le d_0$, $a b_0=c d_0=[q]$ and $b_0 a=d_0 c=e$. Hence $a
+d_0=[q]$ by squeezing between the equal products, so $a=a e=a d_0 c=c$, and
+$b_0=b_0[q]=b_0 c d_0=d_0$. Here $a e=a$, $[q]c=c$, $b_0[q]=b_0$ and $e d_0=d_0$
+follow from normalization. The ordered lift is essential in both inequalities.
+
+Finally lift $f=\alpha g \beta \le_\ell q$ to obtain
+\begin{equation}\label{eq:phase}
+ q=t_1 t_2 t_3,\quad \alpha \le_\ell t_1,\quad g\le_\ell t_2,\quad \beta \le_\ell t_3,
+ \qquad [b\alpha]=[t_3 r]=[g]=e.
+\end{equation}
+Indeed $b\sim_j u$ and $t_3\sim_j\beta$, so \eqref{eq:align} yields
+\[
+ [b\alpha]=[ur]=[p],\qquad [t_3r]=[pur]=[p].
+\]
+We also have $u q r=(ur)^2=p$. The lower comparison will see the products $b\alpha$
+and $t_3r$, while higher
+comparisons will still see both pieces of each. For $k=2$ we use \eqref{eq:rotate}
+directly. A level-zero finite class need not have the cut lifting property.
+
+\section{One finite word for a family of comparisons}\label{profiles}
+
+The two pieces just identified play different roles. The higher
+comparisons must preserve a cut, while a lower comparison may move
+it. We first specify the finite-word problem that allows both kinds
+of edges. We then show how a query about a common class reduces to
+this problem.
+
+A comparison tree has finitely many vertices, a root and outward edges. A finite-sort
+vertex carries a label in a given finite monoid, obtained from a fixed morphism on
+$A^*$. An edge of index $i>0$ asks for the comparison $\le_i$ from parent to child.
+Indices are nondecreasing on each path. A realization assigns a single point of $W$
+to each vertex. A branch of index $i$ is the subtree below an incoming $i$-edge, with
+that index understood. For streams in this section and the next we first use only
+comparisons of index $k$ and labels in $N$.
+
+Sibling lists can be ordered for encoding. A regular language of finite trees is
+recognized from the leaves up by finite states with regular conditions on the lists
+of child states. All operations below can also be performed on the binary encoding by
+first child and next sibling with null leaves. Guessing finite markings gives
+projection, the subset construction gives complement on valid encodings, and closing
+the state set under transitions from leaves gives emptiness. In particular
+synchronous products, which guess several labelings of the same tree, and inclusions
+are effective.
+
+\begin{lemma}[Finite comparison trees]\label{lemma:finite}
+Given a procedure for \eqref{eq:neutral}, a finite label morphism and any regular
+family of finite-sort comparison trees with indices in $1,\ldots,n$, the assertion
+that every member has a realization has a recursively enumerable system of finite
+certificates, with decidable checks relative to \eqref{eq:neutral}. The same holds
+with two consecutive slots, finite labels of both slots including emptiness, and a
+fixed $j\ge1$. At indices $\le j$ compare the concatenations with the cut erased. At
+indices $>j$ compare the two slots separately.
+\end{lemma}
+
+\sects{table}{construct} prove this lemma. Failure of the universal assertion is also
+semidecidable. One enumerates trees of the family together with finite lists of tests
+at their edge indices. If all finite constraints on that tree can be met, compactness
+gives a realization. The joint finite truth vectors with given labels are computed by
+finite automata, using erasure or the separate projections. The positive direction is
+subtler since one finite certificate must cover an entire regular family.
+
+\subsection{Profiles and compact selection}
+
+When $k\ge2$, call $\ell=k-1$ and $k$ the high indices. When $k=1$ the only high
+index is $1$. A \emph{profile} $P$ consists of a root label $m_P$ and a regular
+language of permitted branches for each high index using only the high indices. A
+\emph{demand} of $P$ attaches any finite lists of permitted branches to a root of
+this label. Write $H(w)$ for the full profile of $w\in W$, containing precisely the
+feasible branches above that particular $w$. Write $P\subseteq Q$ for equality of
+labels and inclusion of all permissions. A \emph{realizer} of $P$ is a word $w$ with
+$P\subseteq H(w)$.
+
+Feasibility of a single demand at a prescribed root is a closed condition by compact
+projection. The set of realizers is therefore compact. One word realizing all demands
+exists exactly when every demand is feasible, since finite lists combine as siblings.
+
+Profile multiplication multiplies the labels and takes pointwise products of
+permitted branch labelings of identical shapes and indices. The cut rule, propagated
+from the root down every edge using the same cut for all children of a vertex, gives
+\begin{equation}\label{eq:profiles}
+               H(vw)=H(v)H(w).
+\end{equation}
+The reverse direction uses product compatibility. For $k\ge2$, write $P\to Q$ when
+all demands of $Q$, taken as single $\ell$-branches, are permitted by $P$. Then
+$v\le_\ell w$ implies $H(v)\to H(w)$. Conversely, if $P\to Q$, then for \emph{each}
+realizer $v$ of $P$ there is a realizer $w$ of $Q$ with $v\le_\ell w$. Indeed, any
+finite list of demands of $Q$ can be combined at one child, and the space of
+possible children is compact.
+
+To pass from individual realizers to finitely many states we use the following order
+argument. A well-quasi-order (wqo) is a quasiorder in which every infinite sequence
+has a nondecreasing pair in sequence order. The homogeneous subsequence argument
+gives infinite nondecreasing subsequences. Every upset has a finite basis, by
+successively picking outside the earlier upper cones. Finite products and finite
+disjoint sums preserve wqo. So do the following operations.
+
+\begin{itemize}
+\item \emph{Finite sets.} A set is below another if each element of the first is
+dominated by an element of the second. In a bad sequence (one with no increasing
+pair), some element of the first set is missed by infinitely many later sets. Retain
+these sets. Iteration contradicts wqo of the elements.
+\item \emph{Finite nonempty rooted trees under weak maps.} The root may start
+anywhere, a child may map to its parent's image or a descendant, and labels may
+increase. Choose a bad sequence minimizing each successive tree size subject to a bad
+continuation. The immediate child subtrees over the sequence form a wqo. Otherwise we
+could thin a bad sequence of them to strictly increasing parent indices, since
+finitely many parents contribute only finitely many subtrees. Substituting this
+sequence from the first such parent onward leaves a bad sequence, as an earlier tree
+mapping into a substitute would map into its parent. The first substitute is smaller
+than its parent, contradicting minimality. Comparing the root labels and finite sets
+of child subtrees now supplies an increasing pair of original trees.
+\end{itemize}
+
+For an $i$-branch keep its skeleton of $i$-edges. At every vertex record the label
+ordered by equality and finite sets of its larger-index branches, recursively
+compared by the same rule. Repetitions can reuse witnesses. Induction down the
+indices, using the two operations above, shows that these branches are wqo and
+feasibility above a given word is downward closed by reflexivity and transitivity.
+For a finite forbidden basis, bottom-up flags tell which forbidden subtrees map at or
+below a vertex, checking the higher markings recursively. This proves regularity of
+full profiles, without claiming to compute their forbidden bases from a word. The
+same applies to all indices in the finite tree lemma and to the language $Y(x)$ of
+all stream branches feasible above a fixed $x\in X$.
+
+Near any fixed root its label is unchanged and all these branch languages are
+contained in those of the root. Indeed exclude its finitely many forbidden generators
+by closedness of feasibility. On a compact set of tuples of roots, intersect the
+neighborhoods on each tuple and extract a finite subcover. Thus \emph{finitely many
+actual tuples dominate the whole set coordinatewise}. This holds as well for roots
+obtained by continuous maps on the parameter space.
+
+\subsection{A common class after erasing the cut}\label{joint}
+
+Let $j=k-2\ge1$. Given a finite list of pairs $(D,C)$ of high profiles, require
+realizers $b,\alpha$ for each pair such that all the products $b\alpha$ have the same
+$\sim_j$ class $e$ and group value one. The class is not specified in the
+certificate. By \eqref{eq:powers}, its factorial power $E=e^\omega$ satisfies
+$eE=Ee=E$.
+
+For each pair the set of two-slot realizers with neutral concatenation is compact.
+These sets meet a common erased class exactly when every nonempty finite string of
+their names can be visited along an increasing erased $j$-path. One direction reuses
+representatives. For the other, fix any $b$ tests of level $j$ and repeat a listing
+of all names $b+1$ times. Along an increasing path each truth bit changes at most
+once. Some entire listing has constant bits. In the product of the compact sets of
+realizers, agreement on any finitely many tests is therefore possible. Compactness
+gives simultaneous agreement on all tests.
+
+To express this condition as a regular query we use the two-slot part of
+Lemma~\ref{lemma:finite}.
+
+\begin{enumerate}
+\item A root with both slots empty leads to the first pair vertex by an edge of index
+$1$. The remaining pair vertices form a path of index $j$. The initial comparison
+from $\varepsilon$ says exactly that the first concatenation is neutral. Every later
+comparison preserves its group value.
+\item Each pair vertex has the prescribed labels and arbitrary demands of both
+profiles. Along a branch active on just one slot, the other slot carries its root
+label throughout. Its word can be held constant. Conversely each realization projects
+to one on the active slot, since the high edges compare the slots separately.
+\item The query allows every nonempty finite path of names and every such choice of
+demands. Marking the path, the names and the active slots requires only finite
+states, so projection gives a regular language.
+\end{enumerate}
+
+For each fixed path, simultaneous realizers follow by compactness since demands can
+be combined at all its vertices. The path criterion therefore proves exactness in
+both directions. Lemma~\ref{lemma:finite} certifies this query. Single-profile
+realizability uses only its one-slot demands. The initial edge enforces neutrality
+using only the original alphabet. Neither slot has to be neutral separately.
+
+\section{A finite test for all stream trees}\label{stream}
+
+We can now certify a set of possible continuations of a stream.
+A state describes one period and the trees that can occur above its
+infinite repetition. An exit specifies how to supply one such tree.
+The issue for soundness is that finitely many exits may be requested
+at once, including several uses of the same exit.
+
+For a label $a$ and a tree language $Y$ write $\operatorname{Root}(a,Y)$ for trees
+rooted at $a$ with any finite list of children from $Y$. For a profile $P$, let
+$\operatorname{Br}(P)$ be its permitted $k$-branches and
+$P^\bullet=\operatorname{Root}(m_P,\operatorname{Br}(P))$. These trees have only
+$k$-edges. A product of tree languages uses the same shape throughout and acts
+pointwise, using the left action of $M$ on $N$ for the final factor.
+
+\subsection{The certificate}
+
+A certificate consists of finitely many states $(P,Y)$, with $Y$ a regular language
+of nonempty $N$-labeled trees. Each state satisfies
+\begin{equation}\label{eq:state}
+      m_P^2=m_P,\quad m_P\text{ nonempty},\qquad P\subseteq PP.
+\end{equation}
+For $k\ge3$, \emph{one} joint test as in \sect{profiles} covers the whole
+certificate. It includes, for each state, the pair $(P,I)$ where $I$ has empty-word
+label and no branches. Its unique realizer is $\varepsilon$. For $k=1,2$ each $P$
+need only have a realizer.
+
+Each state has finitely many exits to child states $(Q,Y')$. Put
+$Z_Q=\operatorname{Root}(\operatorname{Inf}(m_Q),Y')$. The requirements on an exit
+and the tree language it serves are as follows.
+
+\begin{itemize}
+\item For $k\ge3$ the exit carries profiles $D,U,C,T_1,T_2,T_3,R$ satisfying
+\begin{equation}\label{eq:exit}
+ D\to U,\quad C\to T_1,\quad Q\to T_2,\qquad
+ P\subseteq U T_1 T_2 T_3 R .
+\end{equation}
+ The pairs $(D,C),(T_3,R)$ enter the joint test. The exit serves
+ $\operatorname{Br}(P) D^\bullet C^\bullet Z_Q$.
+\item For $k=2$ the exit carries $D,U,T,R$ with $D\to U$, $Q\to T$, $P\subseteq U T
+R$, requiring realizers for $D,R$. The exit serves $\operatorname{Br}(P) D^\bullet
+Z_Q$.
+\item For $k=1$ the exit carries a realizable $D$. The exit serves
+$\operatorname{Br}(P) D^\bullet Z_Q$.
+\end{itemize}
+
+The language $Y$ must be contained in the union of the exit languages at that state.
+A chosen initial state $(P,Y)$ and a realizable stem profile $S$ certify the language
+\begin{equation}\label{eq:lower}
+           S^\bullet\operatorname{Root}(\operatorname{Inf}(m_P),Y).
+\end{equation}
+Profile inclusions, arrows and coverage of $Y$ are inclusions of regular tree
+languages. Every single or joint realizability check includes a finite certificate
+under \sect{profiles}. There is no need to encode $e$.
+
+\subsection{Soundness of the common period construction}
+
+For each state $(P,Y)$ and each finite list of trees in $Y$, one nonempty idempotent
+$V$ realizes $P$ and serves the whole list as branches above $V^\infty$. At $k\ge3$
+it also has class $E=e^\omega$ at $j$. We induct on the largest number of vertices
+along a path in the list. For the empty list take a realizer of $P$, in class $e$
+when required, and raise it to the factorial power. By
+\eqref{eq:profiles}--\eqref{eq:state}, any nonempty product of realizers realizes
+$P$, and the condition is closed.
+
+For a requested tree take a serving exit and its factorization. The children in the
+last factor belong to $Y'$ and all have smaller height. Induction gives \emph{one}
+child idempotent $W'$ realizing $Q$ such that the entire tree chosen from $Z_Q$ is
+realized at $(W')^\infty$.
+
+At $k\ge3$, choose $b,\alpha,t_3,r$ realizing $D,C,T_3,R$ with $[b\alpha]=[t_3r]=e$.
+The arrows supply realizers $u,t_1,t_2$ of $U,T_1,T_2$ with $b\le_\ell u,\ \alpha
+\le_\ell t_1,\ W'\le_\ell t_2$. In particular the third comparison uses the very
+child serving the required subtrees. Put
+\[
+           B=u t_1 t_2 t_3 r.
+\]
+It realizes $P$ and $[B]=e E e=E$. We form one such block per tree, concatenate them
+in the order of the list to obtain $F$, and set $V=F^\omega$. Then $V$ realizes $P$,
+and $[F]=[V]=E$ since $E^2=E$. We verify that this single period serves every tree in
+the list.
+
+At a designated block write $F^\infty=JZ$ with $J$ the preceding whole blocks, $Z=u
+t_1 t_2 Z'$ and $Z'=t_3 r\,J'F^\infty$ for the remaining whole blocks $J'$. Since
+$[F]=[W^\prime]=E$, \eqref{eq:powers} gives $F^\infty\sim_j (W')^\infty$. In
+particular, \[ Z'\sim_j t_3 r\,J' W'(W')^\infty\sim_j W'(W')^\infty=(W')^\infty. \]
+Indeed $[t_3 r]=e$, and $[J'W']=E$ even if $J'$ is empty, so $[t_3 r J'W']=eE=E$. By
+\eqref{eq:last} at $\ell$,
+\[
+ (W')^\infty\le_\ell t_2 Z',\qquad
+ J b \alpha (W')^\infty\le_\ell JZ=V^\infty .
+\]
+The last inequality places the new suffix below $V^\infty$ at level $k-1$. Applying
+\eqref{eq:last} at $k$ with $p=d=V$ now yields
+\begin{equation}\label{eq:block}
+            V^\infty\le_k VJ b \alpha (W')^\infty .
+\end{equation}
+The product $VJ$ realizes $P$. Realize the first tree factor as a branch above $VJ$,
+and the other three as trees at $b,\alpha,(W')^\infty$. Their pointwise product has
+the requested labels. Its root is above $V^\infty$ by \eqref{eq:block}, and all
+internal comparisons follow by compatibility.
+
+At $k=2$ choose $b,r$ realizing $D,R$ and use the arrows to get $b\le_1 u,\ W'\le_1
+t$ with $u,t$ realizing $U,T$. The block $u t r$ realizes $P$. Form $F,V$ as above.
+After $t$ any remaining stream $Z'$ satisfies $Z'\le_0(W')^\infty$. Thus
+$(W')^\infty\le_1 t Z'$ and \eqref{eq:block} holds with $\alpha$ omitted. There is no
+need to equate group values of $b$ and $r$.
+
+At $k=1$ the factorial power of a realizer of $P$ gives $V$ for the whole list. For
+each exit, $b(W')^\infty\le_0 V^\infty$ for a realizer $b$ of $D$, so $V^\infty\le_1
+V b(W')^\infty$. These arguments give the required three-factor products. Finally one
+stem realizer multiplied with the stream tree at $V^\infty$ realizes
+\eqref{eq:lower}.
+
+\subsection{Completeness}
+
+Fix a root $x=s p^\infty$ in $X$, rephasing at a maximal class $e$ as in
+\sect{rotation} if $k\ge3$. Lifting the cut $s\cdot p^\infty$ through any tree at $x$
+gives \eqref{eq:lower} with $S=H(s)$ and the actual initial state
+\[
+               (H(p),Y(p^\infty)).
+\]
+Consider all nonempty idempotents $p$ with this fixed class $e$ when $k\ge3$, or all
+nonempty idempotents at the other levels. This parameter set is compact. By compact
+selection finitely many actual states dominate all these states. Add the initial one.
+Equation~\eqref{eq:profiles} gives \eqref{eq:state}, and $e$ is still maximal at each
+selected period when required.
+
+At a selected $p$, lift $p\cdot p^\infty$ down a requested branch. The first factor
+is in $\operatorname{Br}(H(p))$. Write the first residual stream as $b f^\infty$
+with
+$bf=b$ and $f$ a nonempty idempotent. We have $p^\infty\le_k b f^\infty$. For $k\ge2$
+this gives $b f^\infty\le_\ell p^\infty$.
+
+\begin{itemize}
+\item At $k\ge3$ apply \eqref{eq:rotate}--\eqref{eq:phase}. The exit uses the full
+profiles of $b,u,\alpha,t_1,t_2,t_3,r$ in \eqref{eq:exit}, with child period $g=\beta
+\alpha$. Lift $b f^\infty=b \alpha g^\infty$ down the rest of the residual tree. This
+supplies exactly the three remaining tree factors. Equation~\eqref{eq:profiles} and
+$u q r=p$ give the product condition. Both pairs have class $e$ and neutral product
+since $p$ is idempotent.
+\item At $k=2$ use \eqref{eq:rotate} with the full profiles of $b,u,q,r$ and child
+period $f$. The arrows follow from $b\le_1 u,\ f\le_1 q$, and $u q r=p$. Lift $b\cdot
+f^\infty$ for the other factors.
+\item At $k=1$ the same last cut suffices with just the profile of $b$ and child period $f$.
+\end{itemize}
+
+For finiteness of the exits, at each fixed selected parent consider all tuples of the
+words in the relevant construction satisfying its displayed factorizations,
+comparisons, class conditions and idempotence, without fixing the requested tree.
+They form a closed subset of a compact product, since nonemptiness is clopen. Select
+finitely many actual tuples dominating every such tuple on the indicated profiles,
+the child profile and its stream branch language. A dominating tuple still serves the
+tree, since it preserves all labels and permits all the tree factors. It uses its own
+valid arrows and product.
+
+Replace its child by a dominating selected state. Enlarging the source of an arrow
+preserves it, and enlarging the child language preserves service. This proves
+existence of a finite certificate for all trees at $x$.
+
+Finally compact selection on $(\nu(x),Y(x))$ for $x\in X$ gives finitely many such
+certificates covering every realizable tree. Different initial certificates may have
+different phases.
+
+\subsection{When the finite approximation is exact}
+
+The grammar \eqref{eq:grammar} and the coordinate test in \sect{intro} enumerate all
+positive stream tests, including the constants. Let $\mathcal F_r$ be increasing
+finite initial families exhausting them. Define
+\[
+ \mathcal V_r=\{(\nu(x),\{\varphi\in\mathcal F_r:x\in\varphi\}):x\in A^\omega\}.
+\]
+These sets are computable using \eqref{eq:linked} and the automata for the tests.
+Density gives the same vectors on $X$. Let $U_r$ be the regular language of
+$N$-labeled trees solvable in $\mathcal V_r$ by inclusion of the second coordinates.
+A bottom-up automaton keeps the possible vectors at a root, requiring for each child
+some feasible vector above it. Let $U$ be the corresponding language for $\le_k$ on
+$X$.
+
+The languages $U,U_r$ are downward closed for weak tree maps with labels ordered by
+equality. Pull back assignments using transitivity. The complement of $U$ has a
+finite basis. Each forbidden generator fails for some finite family, since otherwise
+compactness on its finitely many vertices gives a solution in $X$. Thus $U_r=U$
+eventually.
+
+The algorithm enumerates $r$ and finite collections of fully annotated certificates,
+by increasing total encoding length. Malformed candidates are rejected. It stops when
+all checks pass and $U_r$ is contained in the union $L$ of \eqref{eq:lower} over the
+collection. Indeed
+\[
+               U\subseteq U_r\subseteq L\subseteq U .
+\]
+Existence of a successful finite candidate follows from completeness. This is an
+effective test for termination. Equality of two consecutive approximations alone
+would give no such guarantee.
+
+The same $\mathcal V_r$ works for trees with both comparison and agreement edges.
+Contract the connected components of agreement edges. For an arbitrary finite family
+of $b$ positive tests replace each component by a chain listing the labels of all its
+vertices $b+1$ times. Join the last vertex of each parent chain to the first of each
+child chain. A solution of the original tree in $\mathcal V_r$ yields a
+comparison-only solution of this expansion there, since vectors in each component
+agree. It therefore has a solution in $X$.
+
+In each chain a whole listing agrees on the $b$ tests. Retain one such listing per
+component. Comparisons between components still hold by transitivity. Compactness on
+the original finite tree gives all agreements at once. Projection gives the converse.
+
+\subsection{Pointlike sets, stars and covers}
+
+In particular, for a nonempty label set $D\subseteq N$, being pointlike for $B_k$
+means that every finite family of $P_k$ tests admits representatives of all labels
+having one common truth vector. Equivalently one $\sim_k$ class of $X$ meets their
+fibers, by compactness and density. This is exactly
+\begin{equation}\label{eq:pointlike}
+             \exists T\quad \forall a\in D\quad (a,T)\in \mathcal V_r.
+\end{equation}
+A positive star with center label $a$ and successor labels $b_i$ is feasible exactly
+if some $(a,T)\in \mathcal V_r$ has witnesses $(b_i,T_i)\in \mathcal V_r$ with
+$T\subseteq T_i$ for all $i$. These are algebraic tests on finite labels of the
+recognizing two-sorted algebra augmented by the finite tests just constructed.
+
+Covering fails exactly when there is a star with center accepted by $K$ and one
+successor accepted by each $L_i$, using inclusion for $P_k$ and equality for $B_k$.
+Such a star in $X$ defeats every cover. In fact cover inclusion and disjointness
+extend to the clopens by density, and a member containing the center would meet every
+obstacle.
+
+Conversely, if no such star exists, then for each vector realized in $K$ we take the
+conjunction of its true tests for $P_k$, or its complete Boolean cell for $B_k$. Each
+resulting language misses an obstacle and together they cover $K$. Empty conjunctions
+and empty lists are interpreted literally. This also handles $d=0$, when covering
+means $K=\varnothing$. This proves Theorem~\ref{thm:transfer} subject to
+Lemma~\ref{lemma:finite}.
+
+\paragraph{A terminating search.} To specify the enumeration precisely, encode tree
+automata by numbered states and finite transition tables. Let
+$K_0,L_{10},\ldots,L_{d0}\subseteq N$ be the acceptance sets of the input labels from
+\sect{compact}.
+
+At stage $s=1,2,\ldots$, take all tests with descriptions of length at most $s$,
+filtering coordinates by \eqref{eq:neutral} as in \sect{intro}. Formula
+\eqref{eq:linked} applied to their joint recognizer with the input computes $\mathcal
+V_s$, hence the bottom-up automaton for $U_s$. The same stage examines all strings of
+length at most $s$ describing \emph{collections} of
+\eqref{eq:state}--\eqref{eq:lower} with the required finite tables attached. For each
+collection it checks the rules \eqref{eq:trace}--\eqref{eq:splitnew} and the query
+condition of \sect{table}, then the state and exit conditions above. All these checks
+terminate. A collection succeeds if it passes and the difference between $U_s$ and
+the union of \eqref{eq:lower} is empty. In the absence of success the search advances
+to the next stage.
+
+At the first success $\mathcal V_s$ is already the desired finite structure, even if
+no covering query has been specified. For each center with label in $K_0$, collect
+the labels of the vectors above it, including itself, for a positive query, or of the
+vectors with identical test bits for a Boolean query. If one such collection meets
+every $L_{i0}$, covering fails. Otherwise the conjunctions or cells just described
+give the output. The search variable $s$ bounds both enumerations, so checking a
+candidate never involves waiting for a proof of one of its side conditions.
+
+\paragraph{One modulus.} For $\MOD$ we may enumerate coordinates directly by positive
+moduli, since every joint residue test factors through their least common multiple.
+The least common multiple of the moduli in the successful $\mathcal F_r$ is a single
+computable sufficient modulus for \emph{all} the indicated stream-tree feasibility
+and covering questions on the given labels at $k$. Indeed, the hierarchy for this
+modulus contains the finite tests and is contained in the unrestricted $\MOD$
+hierarchy. The two extreme comparison relations give the same feasible labeled trees,
+so the intermediate one does also. The least common multiple of an empty list is $1$.
+The same argument gives one sufficient joint finite coordinate for any basis
+satisfying \eqref{eq:neutral}.
+What remains is to justify that a positive answer to each finite-word
+query has a finite certificate. This is an existence question about
+entire regular families. Testing their members one by one would give
+no stopping criterion.
+
+\section{Finite comparison trees with a movable cut}\label{table}
+
+We turn to Lemma~\ref{lemma:finite}. The query may ask for all trees
+in a regular language, and even a single vertex may have arbitrarily
+many children. A row of a finite table describes a root and the branches
+it can serve together. Its trace records possible group values by a
+regular language over $A$. In particular, the tags distinguishing two
+slots belong to the labels, and only the erasure goes to the group test.
+
+\subsection{Words, labels and grades}
+
+The one-slot space is $W$. The two-slot space is the closed subspace of the profinite
+monoid over $A\times\{1,2\}$ with nondecreasing tags, equivalently $W\times W$ by
+projection and concatenation of the tagged words. This identification follows by
+continuity on the dense ordinary words. Products are valid when the tags remain
+nondecreasing. The ambient finite label monoid records validity, the support (the set
+of occupied slots) and both finite labels. Invalid words go to a zero. For one slot
+include nonemptiness. Requested coarser labels may be projected after guessing
+refinements. On valid words write $\gamma$ for the group image after erasure. A valid
+total product has valid consecutive subproducts.
+
+For the tagged case the low edges at indices $\le j$ compare erasures. A cut of the
+erasure of a given tagged word lifts to a cut of that word by ordinary approximation,
+including cuts with a specified erased letter. On high edges at indices $>j$ lift
+cuts separately in the two slots. Such edges have index at least two, so each split
+factor preserves emptiness in each slot. The result is therefore a valid tagged cut
+with the same support on each side as the cut being lifted. Comparisons respect
+products whenever the two endpoint products are valid. Comparison at a positive index
+still implies agreement one index lower, including the change of convention.
+
+A tagged word with valid square has support in at most one slot. To apply
+\eqref{eq:insertion} at a high index we require the inserted root to have that same
+support. At the change of convention this makes the comparison on erasures a
+comparison in the occupied slot, and above it use the slot comparisons directly. At a
+low index one can apply \eqref{eq:insertion} on erasures. The complete words at the
+vertices must be valid. A hypothetical sandwich of the two source words used only for
+a low inequality need not be a valid tagged product.
+
+A justification for a row will sometimes ask for another branch in the same table.
+The following annotations ensure that this recursion descends even when a row cites
+itself. Grades are nonnegative integers. The recursion starts at $n+1$ and ends with
+$1$-requests, which describe whole trees.
+
+\begin{itemize}
+\item An $(n+1)$-request is a label. For $1\le i\le n$, an $i$-request has a nonempty
+rooted skeleton of $i$-edges, a local $(i+1)$-request at each vertex sharing that
+vertex as root, and a grade $h_i\in\mathbb N$ at the overall root. An $i$-branch
+omits this last grade. A vertex reached by index $i$ therefore carries grades only
+above $i$. Realization ignores grades.
+\item A transfer preserves shape, labels and edge indices. At $n+1$ it is equality.
+At $i$ every local higher request must be transferred recursively. In addition either
+all higher grades everywhere agree and $h_i$ does not increase, or the vector $(\max
+h_n,\ldots,\max h_{i+1})$ over the entire request decreases strictly in lexicographic
+order. In the latter case $h_i$ may be reset. Transfer of an $i$-branch requires only
+the local higher transfers.
+\item A row $r$ has a valid label $m_r$, root vector $(h_n,\ldots,h_1)$ and a regular
+language $L_i(r)$ of graded $i$-branches for each $i$. It supports all requests with
+that root data and arbitrary finite lists of permitted children. Each table specifies
+a finite alphabet of grades. Write $\odot$ for products on identical shapes, indices
+and grades, multiplying labels and rejecting invalid vertex products.
+\end{itemize}
+
+\subsection{Trace automata and local rules}
+
+A proposed table specifies finitely many rows and, for each row, a finite
+list of generator justifications, possibly empty. Each justification has
+a regular \emph{tag} over $A$. For an atom $c$ (empty or one possibly
+tagged letter), the tag is the singleton of its erasure. For a promotion
+from a row $s$ of an earlier vector it is the trace $V_s$. For an
+insertion from an earlier vector it is $\{\varepsilon\}$. The traces
+are computed in increasing lexicographic order of root vectors, with
+highest index first.
+
+At a fixed vector the rows and a fresh start state form the state set of an
+automaton. Each generator with output $b$ contributes an edge bearing its tag from
+the start to $b$ and edges of the same tag from $x$ to each row $r$ of this vector
+satisfying
+\begin{equation}\label{eq:trace}
+       m_r=m_xm_b,\qquad L_i(r)\subseteq L_i(x)\odot L_i(b)
+              \quad(1\le i\le n).
+\end{equation}
+$V_r$ consists of the concatenated tags of paths ending at $r$. A path uses at least
+one edge. Replacing the tags by fresh copies of their automata makes $V_r$ regular. A
+word of the trace records a group value and need not have label $m_r$.
+
+After computing all traces, we call $r$ \emph{neutral} if \eqref{eq:neutral} holds
+for $V_r$. Let $U$ be the regular language of $1$-branches which, upon restoring some
+$h_1$, are supported by a neutral row. The following tests may use any vector in this
+table.
+
+\paragraph{Atoms.} The label must be that of the atom. Feasibility of each permitted
+branch of incoming index $\ge2$ from the atom reduces to the finitely many possible
+taggings. On low edges one may retag the same erased atom, on high edges the tagging
+is fixed. In one slot it stays fixed. These are finite-state feasibility tests. The
+empty atom requires $L_1(r)\subseteq U$. A letter of erasure $a$ requires
+\begin{equation}\label{eq:atom}
+           L_1(r)\subseteq U\odot C_a\odot U .
+\end{equation}
+$C_a$ consists of trees labeled by single-letter taggings of $a$, allowed to change
+on low edges and fixed on high edges, with any root tagging. For one slot it is the
+constant-letter tree. The middle \emph{root} may change tag relative to the
+generating atom because its incoming edge has index one.
+
+\paragraph{Promotion.} The new row keeps the earlier label, strictly increases the
+root vector lexicographically and takes sublanguages at every index.
+
+\paragraph{Insertion at $i$.} This justification uses a neutral earlier row $s$ with
+$m_s^2=m_s$ and
+\begin{equation}\label{eq:splitold}
+            L_t(s)\subseteq L_t(s)\odot L_t(s)\quad\text{for all }t.
+\end{equation}
+The label and higher root grades stay fixed, $h_i$ increases strictly and lower root
+grades may be reset freely. Outside $i$ the permissions shrink or stay unchanged. At
+$i$ a regular language $Z$ of graded $i$-branches must satisfy
+\begin{equation}\label{eq:splitnew}
+             L_i(r)\subseteq L_i(s)\odot Z\odot L_i(s).
+\end{equation}
+At a high tagged index every middle root in $Z$ must have the support of $m_s$. For
+$i=1$ the condition is $Z\subseteq U$. For $i>1$ the following join must be possible
+for \emph{every} $D\in Z$ and every request $R$ supported by $s$.
+
+\begin{itemize}
+\item The new root is the root $b$ of $D$. It retains $D$ and receives grades $i$ through $1$.
+\item An edge $b\to w$ of index $i-1$ leads to the old root $w$ of $R$. It retains
+its grades $\ge i$ and its branches of indices $\ge i-1$, even when this list is
+empty.
+\item The remaining branches move to $b$, allowing a transfer of each. Some choice of
+supplied grades and transfers must make the joined request supported by a neutral
+row.
+\end{itemize}
+
+\paragraph{Query.} Every input tree must admit a grading supported by a row with
+nonempty trace.
+
+\paragraph{Deciding the checks.} For the join, a distinguished edge encodes the input
+pair on the joined shape. At $b$ the indices $\ge i$ identify the original branches
+of $D$ and those $<i-1$ identify the moved ones. The old missing grades are fixed by
+$s$. A tree automaton guesses the output annotations from the finite table, checking
+transfer by subtree maxima, equality flags and the local recursion. Projection
+forgets these guesses and inclusion tests whether every input pair is covered. For
+the query itself the same operations erase grades and test inclusion of the input
+family. The rest uses the regular operations of \sect{profiles}. Thus the trace
+computation never waits for a side test whose own truth depends on that computation.
+
+\section{Soundness of the finite table}\label{sound}
+
+The trace and the side conditions have deliberately been separated.
+For example, an insertion contributes only the empty word to a trace.
+We must show that all its requested branches can be attached to one
+root of group value one, even if they use different middle factors.
+
+\begin{prop}[Prescribed root value]\label{prop:prescribed}
+Every request supported by a passing row $r$ is realizable with its root at \emph{any
+prescribed} erased group value in $\gamma(\overline{V_r})$. This includes the value
+one at every neutral row by \eqref{eq:compactN}.
+\end{prop}
+\begin{proof}
+We use a well-founded order on the requests. Put $W_{n+1}=0$. At index $i$, weight
+every vertex of the skeleton by $W_{i+1}$ of its local higher request. Let $A_i$ be
+the largest multiset of such weights along any path starting at the skeleton root,
+including the root. Define
+\[
+           W_i=(A_i,\max h_n,\ldots,\max h_{i+1},h_i)
+\]
+and compare these tuples lexicographically. Finite multisets compare by multiplicity
+at the greatest differing element. This is a well-order by writing a sum of
+descending ordinal powers of $\omega$ with exponents the order ranks of the entries.
+Replacing one entry by finitely many strictly smaller entries decreases it.
+
+Transfers never increase $W_i$, by induction on the local comparisons followed by the
+two grade clauses. Copying sibling branches with identical shape and grades does not
+change the maxima, independently of labels. Deleting branches cannot increase them.
+Reversing a promotion decreases the weight at the highest changed root grade, then at
+every lower index because each path contains the root. These facts explain both the
+use of paths and the separate maxima over the entire request.
+
+We induct on $W_1$. At the current weight we first prove the assertion for each
+generator and the group value of any finite word in its tag.
+
+\smallskip
+\noindent\emph{Atoms and promotions.} The atom serves the higher branches by the
+tagging check. Each stripped $1$-branch in $U$ with its grade restored has smaller
+weight, because each path lost the original root. Thus it can be realized at group
+value one. For \eqref{eq:atom} place the middle tree of tagged single letters between
+the two realizations, multiplying at each vertex. Validity follows from the output
+labels. The marked-cut characterization in \sect{compact} gives the incoming
+comparison on erasures. The empty atom uses the unmarked assertion. A promotion uses
+the earlier row by strict descent.
+
+\smallskip
+\noindent\emph{Powers of a common root.} From \eqref{eq:splitold} any old branch
+splits on its own shape into any positive number of old factors. For each requested
+branch we fix one splitting for every positive exponent. On its fixed shape and
+grades there are only finitely many possible factor labelings. We can request all of
+them as siblings of one old root. A realization there at $w$ yields the desired
+branch above $w^a$ for every positive $a$ by multiplying factors in order. Limits for
+$a=t!$ or $t!+1$ give the desired branches above $w^\omega$ or $w^{\omega+1}$. All
+such products are valid by the final labels and the idempotent root label. The extra
+copies leave all relevant maxima unchanged.
+
+\smallskip
+\noindent\emph{Insertion at one.} Each new $1$-branch splits by \eqref{eq:splitnew}.
+Its middle, after restoring a grade, has smaller weight by loss of the root. It can
+be realized at identity. One old request collects the two flanks from each split and
+all other branches, including the copies needed for powers. The root grade fell and
+higher data agree up to copies, so by induction it is realized at some $w$ of group
+value one. For each middle root $v$ we have $v\le_0 w$ on erasures. Apply
+\eqref{eq:insertion}, multiply the flank realizations above $w^\omega$ around the
+middle, and use the common root $w^{\omega+1}$ for all these branches and all the
+other branches.
+
+\smallskip
+\noindent\emph{Insertion at $i>1$.} In the absence of $i$-branches, reversing the
+vector change as for promotion suffices, using the old row at identity. Otherwise
+number the $i$-branches $1,\ldots,t$. Split branch $a$ over
+\[
+          L_i(s)^{\odot a}\odot Z\odot
+            L_i(s)^{\odot(t-a+1)}.
+\]
+There are $t$ columns. For branch $a$, column $a$ receives its middle
+and the two adjacent flanks. Each remaining column receives one of
+its other factors in order. For example, with three branches the
+placement is
+\[
+\begin{array}{c|ccc}
+ &1&2&3\\ \hline
+ 1& LZL&L&L\\
+ 2& L&LZL&L\\
+ 3& L&L&LZL
+\end{array}
+\]
+where $L$ denotes an old factor from $L_i(s)$ and $Z$ a middle
+factor. Each branch at a different index also splits across $t$ old
+factors. In each column a single old request collects all the old
+factors with the copies needed for powers. The join test attaches
+this entire request to the designated middle.
+
+At the new root $b$ the local $i$-weight is strictly smaller than at the original
+root because every path of the middle has lost that parent. At the retained root $w$
+it is also strictly smaller. Deleting paths cannot increase their maximum, copies
+preserve the higher maxima and $h_i$ fell. At $i-1$ each path replaces the original
+root entry by these two smaller ones, or by just the first for a truncated path. Its
+other entries are copied from an original path. The weight at $i-1$ falls. Below
+that, the root entry strictly decreases and transfers weakly decrease all moved
+entries.
+
+Thus induction realizes the joined request at identity. Write $b,w$ also for the
+resulting words in the column. Since $b\le_{i-1}w$, both have group value one. Every
+moved branch is usable at $w$ by agreement at lower levels, and its original grades
+may be restored because realization ignores them. The stipulated support condition
+permits \eqref{eq:insertion} at a high tagged index. At a low one apply it on
+erasures. As above, the designated branch uses the flanks at $w^\omega$ around $b$
+and the other factors use $w^{\omega+1}$. The latter is the column root. Multiplying
+the columns gives the original request, with root label $m_s^t=m_s$ and group value
+one. This is the required value of the insertion tag.
+
+\smallskip
+\noindent\emph{From generators to paths.} Split a supported request backwards along
+any finite path using \eqref{eq:trace}. Each generator request has the original shape
+and grades. The generator assertions just proved at this weight suffice. Their
+realizations multiply in order to a realization at the group value of the trace. To
+obtain a prescribed value in the closed image take a limit on the fixed finite set of
+vertices. All labels and comparisons persist. This proves the claim without an
+induction assumption at equal weight.
+\end{proof}
+
+\section{A stage bound independent of the auxiliary monoid}\label{enlarge}
+
+For the converse, suppose every tree in the query is realizable. We must produce a
+single finite table that passes all the checks. Its grades count corrections to
+permissions at limits of products. The difficulty is that the size of the auxiliary
+finite data will later depend on the widths of several trees. We need a bound on the
+correction count independent of those data.
+
+Let $B$ be a finite monoid and $D$ a finite compatibly ordered monoid. Let $P$ map
+the compact space of valid words of \sect{table} into $D$. Assume that $P$ is
+multiplicative on valid products, with each condition $d\le P(x)$ closed. It need not
+preserve the identity. For a compact family $F$ of pairs $(x,b)$ consider the closed
+relation $R_0$ generated under nonempty valid products, limits and decreases in $D$
+by
+\[
+            (x,b,E),\qquad (x,b)\in F,\quad E\le P(x).
+\]
+The next stage $R_{t+1}$ is generated in the same way from $R_t$ and the additional elements
+\begin{equation}\label{eq:enlarge}
+        (p,b,E P(p) E)\quad\text{for }(p,b,E)^2=(p,b,E)\in R_t .
+\end{equation}
+One can allow decreases in $B$ for a compatible order there. We always have $E\le
+P(x)$ in these relations, by monotonicity, closedness and idempotence at
+\eqref{eq:enlarge}. Closed generation here is just closure of the decreased finite
+products, since validity is clopen and multiplication continuous.
+
+For an ideal $I\subseteq D$ write $\lambda(I)$ for the largest number of distinct
+principal two-sided ideals generated by elements of $I$ in a strict chain, with
+$\lambda(\varnothing)=0$.
+
+\begin{lemma}[Enlargement]\label{lemma:enlarge}
+If $(x,b)$ is in the closed valid semigroup generated by $F$, then $(x,b,P(x))\in
+R_{\lambda(D)}$. This includes the corresponding decreases in $B$ if allowed.
+\end{lemma}
+
+\subsection{A bounded-height factorization}
+
+We prove the following form of Simon's factorization forest theorem~\cite{S}. A
+nonempty list in a monoid of size $m$ admits a tree of height at most $m(3m^2+2)$
+with its entries as ordered leaves. Each internal node is binary or has children of
+the same idempotent product.
+
+Indeed, if $s=at$ and $s,t$ generate the same two-sided ideal, write $t=bsc$. Then
+$t=(ba)^d t c^d$. Choosing $(ba)^d$ idempotent gives $(ba)^d t=t$, so $s,t$ generate
+the same left ideal. There is a dual assertion for right ideals.
+
+For total product $s$ successively remove shortest nonempty initial blocks in its
+two-sided ideal class while possible. Each block without its last letter and the
+final remainder, when nonempty, generate strictly larger ideals, since they are
+factors of $s$ and were not removed sooner as whole blocks. Recurse on them. Every
+interval of complete blocks generates the ideal of $s$ since it is a factor of $s$
+and contains a complete block.
+
+We color the internal boundaries between complete blocks by the prefix and suffix
+products $(P_0,Q_0)$ of the complete-block sequence. An interval of value $t$ between
+two equal colors satisfies $P_0t=P_0,\ tQ_0=Q_0$. The one-sided assertions give
+$t=xP_0=Q_0y$. Thus $t$ is idempotent, and two intervals $t,t'$ at this color have
+$t't=t'=t$. Splitting an interval at every internal occurrence of one selected color
+leaves pieces with one fewer available color. After recursion on those pieces, we
+combine the middle pieces homogeneously and attach the two ends by binary nodes. This
+costs at most $3m^2$ levels. Reattaching last letters and the remainder costs at most
+two more. Inducting on the number of principal ideals above or equal to the total
+ideal proves the bound.
+
+\subsection{Two finite precisions}
+
+\begin{proof}[Proof of Lemma~\ref{lemma:enlarge}]
+Let $(\equiv_d)_d$ be nested finite clopen congruences forming a neighborhood base in
+the ambient profinite monoid, including tag validity and support from the start. At
+precision $(t,d,L)$ a block $x$ is certified with colors $(b,E)$ if
+\[
+ \exists v\equiv_d x\ (v,b,E)\in R_t,\qquad
+ \forall y\equiv_L x\quad P(y)\le E .
+\]
+The first precision controls a witness. The second controls all nearby words, and
+increasing it weakens that requirement. We need three uniform facts.
+
+\begin{enumerate}
+\item For fixed precision and bounded arity, one finer congruence lets a word near
+any product split near its factors at the fixed precision. Indeed there are only
+finitely many products of that many congruence classes and all are clopen.
+\item For fixed $d$ some $L\ge d$ works for all $(x,b)\in F$ at stage zero with first
+color $b$. Otherwise take counterexamples at thresholds tending to infinity
+converging to $(p,b)\in F$. Near $p$ every value is $\le P(p)$, by finiteness of $D$
+and closedness of its upper conditions. The witness $(p,b,P(p))$ serves all late
+terms.
+\item For given $t,N$ there is $d\ge N$ such that if $x^2\equiv_d x$, $v\equiv_d x$,
+$(v,b,E)\in R_t$ and $(b,E)$ is idempotent, there is an idempotent $p\equiv_N x$ with
+$(p,b,E)\in R_t$ and $P(y)\le P(p)$ throughout $y\equiv_d x$. Otherwise take
+counterexamples at increasing $d$ with fixed colors. A common limit of the two words
+is idempotent, belongs to the closed stage with those colors and dominates all nearby
+values. The square is valid since validity is recorded.
+\end{enumerate}
+
+We prove the following uniform assertion for each ideal $I$. Given $t,N$, there is
+$d\ge N$ such that \emph{for every} $L\ge d$ some common $L'$ works for every
+nonempty valid list of blocks certified at $(t,d,L)$ with second colors in $I$. The
+product is certified at $(t+\lambda(I),N,L')$ with first color the ordered product of
+the first colors.
+
+The empty ideal is vacuous. Removing the maximal principal-ideal classes in $I$
+leaves $I'$ with $\lambda(I')\le\lambda(I)-1$. Induction for $I^\prime$ at $t+1,N$
+gives the input precision $N_1$. We choose $d$ by fact~3 at $t,N_1$, then allow
+arbitrary $L\ge d$. We form the bounded-height tree above for the list of triples
+consisting of the two colors and the word modulo $\equiv_d$. Its height bound $a$ may
+depend on $B,d$.
+
+Call an interval unchanged if it has a stage-$t$ certificate at precision $d$ with
+the original product colors and a possibly increased common neighborhood threshold.
+Two unchanged children at a binary node combine by fact~1 and multiplication. At a
+homogeneous node process each maximal run of unchanged children. Lengths one and two
+need at most a binary product.
+
+For longer runs write $x=y z w$, with the end children separate. All three have the
+same idempotent product color $(b,E,[x]_d)$. By fact~1 a single finer threshold lets
+all nearby $x'$ split as $y'z'w'$ with $P(y'),P(w')\le E$ and $z'\equiv_d x$. If
+$P(x')\le E$ throughout that neighborhood, multiplying the witnesses leaves the run
+unchanged. Otherwise fact 3 on that product witness gives an idempotent $p$. At
+precision $N_1$ replace the run by the stage-$(t+1)$ certificate with colors
+\[
+               (b,G),\qquad G=E P(p)E .
+\]
+This dominates every nearby value by the three-piece split. The inequality $E\le
+P(p)$ and idempotence give $E\le G$, strictly by the escaping value. Also $G=EGE$.
+
+If $E\in D G D$ then sandwiching a factorization by $E$ expresses the identity of $E
+D E$ as a product with factor $G$. In a finite monoid any right inverse is an inverse
+by bijectivity of left multiplication, so each factor of a product equal to the
+identity is a unit. A unit weakly above the identity equals it by taking successive
+powers until returning to the identity. This contradicts $E<G$. Thus $D G D$ is
+strictly below $D E D$ and $G\in I'$.
+
+A child partition already containing replacements is retained. At height $s$ the
+partition is either unchanged or has at most $s$ unchanged blocks at each end and
+$2s$ between neighboring replacements. Indeed an end gains at most one processed run,
+and two facing ends have at most one intervening run. Binary nodes satisfy the same
+bounds. A single threshold increase per height works because the only unbounded run
+used a three-piece split.
+
+At the root, strings of unchanged blocks are absorbed into adjacent replacements,
+assigning each block once. Each resulting group uses at most $4a+1$ blocks. By fact~1
+they have a common threshold at stage $t+1$ and precision $N_1$, with second colors
+in $I'$ by the ideal property. Apply induction at this threshold, increasing it to
+$N_1$ if needed. An unchanged root already suffices. This proves the uniform
+assertion.
+
+We apply the assertion with $I=D,t=0$ and use fact 2 at its input precision.
+Approximate a given $(x,b)$ by a product at the output threshold raised to at least
+$N$. Its certificate has a witness $N$-close to $x$ with second color dominating
+$P(x)$. Decrease to $P(x)$ and take $N\to\infty$ at the fixed stage $\lambda(D)$.
+Closure proves the lemma. Decreases in $B$ can be applied last.
+\end{proof}
+
+\section{Templates and bounds on grades}\label{templates}
+
+A table needs finite descriptions of sets of branches. Bounding the
+branches themselves would exclude the regular families we need.
+Instead, a branch may map into a small template, with many occurrences
+using the same template vertex. First we show how to multiply these
+descriptions. We then prove a bound on the grade needed at a fixed word
+that is uniform in the size of the templates.
+\subsection{Finite grids}
+
+A grid specifies widths $K_i\ge1$ and grade caps $G_i\ge0$. The width $K_i$ applies
+to a single template. Put $C_{n+1}=M$ with equality, using the current label monoid.
+Proceed downwards.
+
+\begin{itemize}
+\item An $i$-template is a rooted tree with at most $K_i$ vertices marked by nonempty
+finite sets of $C_{i+1}$ colors with valid labels. Comparison uses weak maps with
+domination of each indicated color at its image.
+\item Let $D_i$ consist of the downsets of this preorder including the empty set. A
+color in $C_i$ is $(a,E,h)$ with $a\in C_{i+1}$, $E\in D_i$ and $0\le h\le G_i$. Its
+root vector appends $h$ to that of $a$. Two colors are comparable only at equal
+vectors, by comparison of $a$ and inclusion of $E$. The root label is inherited from
+$a$.
+\end{itemize}
+
+At a fixed vector the ambient color monoid is $M\times D_n\times\cdots\times D_i$.
+Invalid labels may stay in this ambient monoid but cannot be true or mark a template.
+A template belongs to $E F$ in $D_i$ if it has witnesses in $E$ and $F$ on \emph{its
+own shape}. At each vertex every indicated color must be dominated by a valid product
+of two witness colors there with the same vector. Different colors may choose
+different pairs. A weak map pulls witnesses back to the smaller template's shape,
+proving downward closure.
+
+For three factors either bracketing amounts to covering by triples of matching
+vectors. Indeed one can assemble the required intermediate pairs into markings at
+each vertex, and conversely eliminate intermediate decreases by monotonicity. Valid
+products have valid subproducts. This proves associativity. The unit is the downset
+generated by one vertex marked by all higher units, one per vector. These copy onto
+any shape, and decreasing one can only decrease the result. This verifies the monoid
+assertion recursively.
+
+At level $n+1$, support means matching a label. A color $(a,E,h)$ supports an
+$i$-request if its grade is $h$, its root's higher request is supported by $a$ and
+every $i$-child branch belongs to $\mathcal L_i(E)$. A branch belongs to $\mathcal
+L_i(E)$ if its skeleton maps weakly to a template in $E$ with a supporting higher
+color at the image of every occurrence. The language is regular. An automaton guesses
+a template and, for each vertex, a template vertex and a higher color. It checks that
+the map stays or descends along $i$-edges and tests higher permissions recursively.
+By the product rule
+\begin{equation}\label{eq:branches}
+         \mathcal L_i(E F)\subseteq
+           \mathcal L_i(E)\odot\mathcal L_i(F).
+\end{equation}
+Indeed, for the same weak map we can choose a dominating product separately at each
+occurrence and split its local higher request by induction. Domination at the label
+level requires equality. Including the root gives the same splitting for requests
+supported by product colors.
+
+\paragraph{Change of grid.}
+For nested grids the lift acts recursively on markings and takes the downward closure
+of the lifted templates for a downset. The restriction of a large downset consists of
+the small templates whose lifts belong to it. On retained outer vectors let
+$\iota,\pi$ denote lift and restriction, taken componentwise on colors. Induction
+gives
+\begin{equation}\label{eq:lift}
+           \pi\iota=\mathrm{id},\qquad
+           \iota a\le b\ \Longleftrightarrow\ a\le\pi b.
+\end{equation}
+For templates the comparison of two lifts reduces vertexwise to comparison of
+markings. For a generated downset one checks the lifted generators. This also proves
+that lifts compose.
+
+Restriction preserves multiplication. In a large product covering a lifted template
+retain only pairs needed to cover its markings. Their vectors fit, so restrict each
+pair, applying \eqref{eq:lift} and product preservation one step higher. Conversely
+lift small pairs and use $\pi((\iota a)(\iota b))=ab$ at the higher step to obtain
+$\iota(ab)\le(\iota a)(\iota b)$. The unit restricts to the unit.
+
+We can describe a color by its label, grades and finite lists of generating templates
+recursively marked by higher descriptions. Its interpretation in any larger grid is
+its lift, and comparison is independent of the common fitting grid. A description
+supporting a request can be pruned to use only grades occurring at the corresponding
+indices of the request. For each branch it suffices to keep the image of its skeleton
+with nearest retained ancestors as parents. The root image is an ancestor of all
+others. The colors used by its occurrences are pruned recursively for the higher
+requests, as is the color at the root. This decreases the description and never
+increases any width.
+
+\subsection{Truth at a fixed vector}
+
+Truth of a color at a word will be closed, preserved under decreases and valid
+products, and satisfy splitting. Splitting means that a true color at $xy$ is
+dominated by a product of true colors at $x,y$ with the same vector. At $n+1$ take
+the graph of the label morphism, generated as a closed valid semigroup by the empty
+word and letters with their labels.
+
+Suppose that at each fixed higher vector the higher truth relation splits and is
+generated, with decreases, by a compact family $F$. Define the template profile
+$\Pi_i(x)\in D_i$ as follows. A witnessing assignment places $\sim_i$ classes at the
+vertices, starting weakly above the class of $x$ and increasing on edges. Each marked
+color must be true at \emph{some} representative of the assigned class. Different
+markings at a vertex may use different representatives. This condition is downward
+closed and closed in $x$ by compact projection. We have
+\begin{equation}\label{eq:mult}
+              \Pi_i(xy)=\Pi_i(x)\Pi_i(y)
+\end{equation}
+for valid products. For the inclusion from right to left, multiply the pairs of
+representatives used to cover each marking. The products are valid by labels. Even if
+unused pairs would be invalid, all selected products at a vertex have the same class,
+by erasure at low tagged levels and componentwise comparison at high ones. The order
+between vertices follows by the same compatibility.
+
+For the converse, we enter a vertex with a cut whose product is below its assigned
+class, initially the cut $x\cdot y$. We cycle indefinitely through a list of
+representatives for the markings there. At each step we lift the current cut to the
+next representative and split its true higher color. Each side is increasing at $i$.
+Every test bit on it stabilizes, so all its subsequential limits have one class. For
+each marking we take limits along its occurrences with the finite factor colors
+fixed. These colors are true at the limits, and the product belongs to the assigned
+class. The two sets of colors give the markings on the sides. Any one limiting cut
+can now be passed independently to each child. This gives two templates on the same
+shape, witnessing \eqref{eq:mult}. A single arbitrary cutting of each representative
+would not ensure common classes.
+
+We now apply \sect{enlarge} with $B$ the fixed-vector higher monoid, $D=D_i$,
+$P=\Pi_i$ and the higher family $F$, allowing decreases in both components. Define
+$(a,E,t)$ true at $x$ exactly when $(x,a,E)\in R_t$. At stage zero the generating
+family consists of the higher generators with arbitrary $E\subseteq\Pi_i(x)$
+attached. At stage $t+1$ use the previous relation and the enlargements
+\eqref{eq:enlarge}, including decreases.
+
+These families are compact. In particular a decreased new coordinate $G\subseteq
+E\Pi_i(p)E$ can be checked by a finite union over $D'\subseteq\Pi_i(p)$ with
+$G\subseteq E D' E$. Truth projects to higher truth, forces the correct label and
+$E\subseteq\Pi_i(x)$, and persists as the last grade increases. In particular
+Lemma~\ref{lemma:enlarge}, with $\lambda(D_i)\le |D_i|$, gives
+\begin{equation}\label{eq:full}
+  a\text{ true at }x\ \Longrightarrow\
+    (a,\Pi_i(x),t)\text{ true at }x\qquad (|D_i|\le t\le G_i).
+\end{equation}
+Call a grid \emph{sufficient} if $G_i\ge|D_i|$ at each index. The cap can be chosen
+after its width and all higher data. Stages can be considered beyond a retained cap
+at their own index.
+
+\paragraph{Splitting.} It suffices to split generators. In a finite product, compare
+the proposed cut with successive boundaries, split the factor it cuts and multiply
+back the others on each side. For a limit we lift the cut and pass to a subsequence
+of constant colors. A decrease keeps a dominating split.
+
+For generators we unroll the construction. In an all-zero vector these are atoms with
+coordinates below their profiles. A cut splits off the empty word, so full profiles
+on the factors suffice by \eqref{eq:mult}. Otherwise let $i$ be the least index with
+positive grade in the vector under consideration. Its generators at $i$ are old true
+colors at grade $h_i-1$, advanced one grade, or their idempotent enlargements. Below
+$i$ they have arbitrary profile decreases at grade zero. Old colors split by
+induction at the preceding stage. The resulting factors advanced one grade are
+themselves generators, so full lower profiles may be attached separately by
+\eqref{eq:mult}.
+
+For an enlargement at $p^2=p$, before decreases write $e$ for the old idempotent
+color at the new vector with full lower profiles and $f$ for the enlarged color
+there. Then $ef=fe=f$ by \eqref{eq:enlarge} and \eqref{eq:mult}. For $p=xy=pp$,
+comparison of cuts gives $x=pz$ or $y=zp$, hence $px=x$ or $yp=y$. We split $e$ as
+just proved and multiply $f$ onto the far left or right, respectively. The words
+remain unchanged and the product dominates $f$. This is a downward induction on the
+index defining a slice and upward induction on its stage. In particular the splitting
+used to prove \eqref{eq:mult} is available before that formula is used at the next
+index.
+
+\paragraph{Coherence.} Restriction maps true colors and generating families onto
+their smaller counterparts at each word and common vector, even for insufficient
+grids. The induction runs downwards and, within each slice, by stages. If a small
+true higher color has any true preimage, its least lift is true by \eqref{eq:lift}
+and weakening. Thus profiles restrict exactly by lifting or restricting the witnesses
+in their assignments. This gives the assertion for stage-zero generators. Projection
+commutes with closed generation by compactness and product preservation, and with
+decreases by \eqref{eq:lift}.
+
+In the successor step an idempotent projects to one. Conversely, any true preimage of
+an old idempotent triple at $p$ can be raised to an idempotent power. This preserves
+$p$, its projected triple and the old stage. Now \eqref{eq:enlarge} projects to the
+desired enlargement by the profile and product identities. This proves coherence.
+Comparing via a componentwise larger grid makes truth of each finite description
+independent of the grid in which it fits.
+
+\subsection{Bounded descriptions and their full downsets}
+
+The bound in \eqref{eq:full} still depends on the widths. We prove that for data at a
+fixed word with bounded higher grades there is also a width-independent bound.
+
+For a quasiorder $T$ write $\mathcal D T$ for its downsets ordered by inclusion. The
+property that \emph{both} $T$ and $\mathcal D T$ are wqo is preserved by finite
+products, finite disjoint sums, finite subsets under domination and weakly mapped
+finite rooted trees. Here are details for the downsets, the first half having been
+proved in \sect{profiles}.
+
+For a product we take a finite basis of the complement of the downset and distribute
+the complements of its principal upsets. One gets a finite union of rectangles of
+downsets. Domination of the finite lists of rectangles implies inclusion. Disjoint
+sums work componentwise. For finite subsets a downset is a finite union of families
+of all finite subsets of some downset of $T$. To avoid dominating a forbidden finite
+set, one must miss the upset of some element of it. Choose one such element for each
+forbidden set and intersect the resulting allowed downsets. An empty forbidden set
+makes the family empty. The argument also works for nonempty finite subsets.
+
+For trees labeled in $T$, let the list consist of all rooted subtrees of a finite
+forbidden basis for the given downset. At each vertex of each allowed tree record
+which listed trees map into its subtree. Order the finitely many occurring records by
+reverse inclusion. Label each record by the downward closure of all labels at
+occurrences of that record. Each allowed tree maps increasingly to the records.
+
+Conversely, if a listed tree maps into this order with root at record $s$ and each
+label in the designated downset, it belongs to $s$. Indeed choose an occurrence of
+$s$ dominating its root label. Inductively its child subtrees belong to their image
+records and hence to $s$. Attach their maps independently in the subtree of this
+occurrence. Thus no forbidden tree maps into the records.
+
+This finite order unfolds into trees of strict chains starting at each record, with a
+chain labeled by the downset at its endpoint. Equality steps stay at the same vertex.
+The resulting finite family accepts exactly the given downset of trees by weak maps
+respecting these downset labels. Domination between two such families implies
+inclusion by composition. The wqo results of \sect{profiles} applied to trees over
+$\mathcal D T$ and then to finite families prove the assertion.
+
+Starting from finite labels and bounded grades, descriptions use just these
+operations, since comparing finitely generated downsets amounts to comparing their
+generating lists by domination. Hence the descriptions of colors and templates of
+arbitrary finite widths subject to fixed grade bounds, and all their downsets, are
+wqo. Validity restrictions cause no problem, since for a suborder one can extend a
+downset by taking its downward closure in the original order and intersect back.
+
+\paragraph{Persistence.} Each $u$ has a neighborhood on which every color true at
+some point and described within the given grade bounds is also true at $u$, uniformly
+over fitting grids. Indeed the descriptions false at $u$ form an upset by coherence.
+Exclude its finite basis by closedness of the truth of each description. The same
+holds for support of bounded-grade requests by true colors, by pruning first.
+
+\subsection{Recognizing one entire template profile}
+
+Fix a word $u$, an index $i$ and bounds $\beta$ on all higher grades, including
+nested ones. Let $T$ consist of the $i$-template descriptions with those bounds and
+arbitrary widths. Then $D^\infty=\mathcal D T$ is the inverse limit of the finite
+$D_i$ over all widths with higher caps exactly $\beta$. A downset gives the finite
+coordinates by restriction, and a compatible tuple gives membership of each
+description in any fitting coordinate by \eqref{eq:lift}. Products and units agree
+under restriction. Thus $D^\infty$ is a compact monoid with continuous multiplication
+and coordinate maps $\pi_g$ to finite grids.
+
+The profiles give a multiplicative $P^\infty(x)$ by \eqref{eq:mult} and coherence.
+Each condition $s\subseteq P^\infty(x)$ is closed, being the intersection of its
+finite tests.
+
+Put $U_0=\{s:P^\infty(u)\subseteq s\}$. On $D^\infty$ define the compatible preorder
+\[
+ a\sqsubseteq b\quad\Longleftrightarrow\quad
+    \forall x,y\quad(xay\in U_0\ \Longrightarrow\ xby\in U_0).
+\]
+It coarsens inclusion. The successful triples $(x,a,y)$ form an upset in a product of
+three wqos. The set of middle entries of a finite basis lying below $a$ determines
+the answer in every context. Consequently the quotient by mutual implication gives a
+monotone homomorphism $\phi:D^\infty\to Q$ to a \emph{finite} ordered monoid. The
+identity context gives
+\begin{equation}\label{eq:phi}
+         \phi(s)\ge\phi(P^\infty(u))\ \Longrightarrow\
+                   s\supseteq P^\infty(u).
+\end{equation}
+Each $\{s:\phi(s)\ge q\}$ is a finite union of principal upsets by wqo, hence closed
+by the coordinate description. Its inverse image by $P^\infty$ is closed too. We do
+not need continuity of $\phi$.
+
+\begin{lemma}[Uniform grade bound]\label{lemma:uniform}
+Fix $u,i$ and a bound $\beta$ on all higher grades, including nested ones. There
+exists $H=H(u,i,\beta)$ with the following property in any sufficient grid. Suppose
+the higher request at the root is supported by a true higher color at $u$, every
+$i$-child branch belongs to $\mathcal L_i(\Pi_i(u))$, and all higher grades in these
+requests are bounded by $\beta$. Then the combined request is supported by a true
+color at $u$ at grade $\min(G_i,H)$ and at every larger allowed grade.
+\end{lemma}
+\begin{proof}
+We first work at arbitrary widths with higher caps exactly $\beta$. For the actual
+$B,F$ of the higher slice we form the auxiliary stages of \sect{enlarge} with $Q,\phi
+P^\infty$. For each auxiliary triple $(x,a,q)$ at stage $t$ there is $s\in D^\infty$
+such that
+\begin{equation}\label{eq:auxiliary}
+       q\le\phi(s),\qquad (x,a,\pi_g s)\in R_t
+\end{equation}
+in the actual stages at this grid. This property is closed by compact projection and
+the closed upper conditions, and preserved by products and decreases. Initially use
+$P^\infty(x)$. At an idempotent auxiliary triple $(p,a,q)$ we replace the witness by
+its factorial power, using $q=q^{r!}\le\phi(s^{r!})$ and closedness. The actual
+triple stays in its stage since $p^2=p,\ a^2=a$. With $s$ now idempotent,
+$sP^\infty(p)s$ witnesses \eqref{eq:enlarge} for the auxiliary enlargement. This
+proves \eqref{eq:auxiliary}.
+
+At stage $H=\lambda(Q)$ the enlargement lemma gives the auxiliary value
+$\phi(P^\infty(u))$ over any true higher $a$ at $u$. By
+\eqref{eq:phi}--\eqref{eq:auxiliary} and weakening, the full finite template profile
+is available. The bound is independent of the widths, the higher vector and $B,F$.
+
+In the original grid, \eqref{eq:full} suffices if $G_i<H$. Otherwise we prune the
+higher root color and the templates serving the branches to the grades actually used.
+By coherence these descriptions work at the same widths with caps exactly $\beta$
+above $i$, passing through a common larger grid if necessary. Apply the result there,
+weaken to the downset generated by the pruned witnesses and return by coherence. This
+proves the uniform bound. Neither $Q$ nor $H$ has to be found by the algorithm.
+\end{proof}
+
+\section{Constructing a finite table}\label{construct}
+
+We now have finite monoids for each choice of widths and caps.
+There are two constraints on these choices. The join must fit a new
+predecessor above a whole forest of old branches, and the final rows
+must serve ungraded input trees of arbitrary size. We handle both by
+moving witnesses to finitely many classes while preserving their order.
+\subsection{Moving a forest to finitely many classes}
+
+The order in the next lemma need not be total. This matters when the children of a
+root have incomparable requirements.
+
+\begin{lemma}[Finite selection in a compact order]\label{lemma:compactorder}
+Let $C$ be compact metrizable with a closed partial order and a specified open
+neighborhood $O_x$ of each $x$. For every $p\in C$ there is a finite
+$F\subseteq{\uparrow}p$ and a neighborhood $V$ of $p$ such that every finite
+increasing tree of points rooted in $V$ can be relabeled increasingly in $F$, with
+each old point $x$ in $O_y$ for its new point $y$.
+\end{lemma}
+\begin{proof}
+Call a point good if it admits such data. If bad points exist, there is a maximal bad
+point. Starting with a bad point, run through a countable open base, at each step
+moving to a weakly larger bad point in the current open set if possible. A
+subsequential limit $p$ lies above the entire sequence by closedness. If good, its
+witnessing open neighborhood contains a term of the sequence, for which the same
+witnesses work. Any strictly larger bad point has a basic neighborhood disjoint from
+$\downarrow p$ and would have forced a move there. This proves maximality.
+
+For a maximal bad $p$, the set $\uparrow p$ is covered by $O_p$ and the witnessing
+open neighborhoods of all strictly larger points. Let $U$ be the union of a finite
+subcover including $O_p$. Some neighborhood $V\subseteq O_p$ satisfies $\uparrow
+x\subseteq U$ for $x\in V$, by compact projection of the closed set of pairs $x\le
+y,\ y\notin U$. Relabel by $p$ until each branch first leaves $O_p$. At that exit a
+selected good neighborhood handles the entire subtree. The union of the finite target
+sets and $\{p\}$ works for $p$, a contradiction.
+\end{proof}
+
+To use the lemma, let $\rho:W_{\mathrm{val}}\to C$ be the quotient map to a class
+space at index $i$. Suppose every word has a neighborhood from which some prescribed
+data can be transported to it. Cover the representatives of a class $c$ by finitely
+many such open neighborhoods centered in that class, with union $U$. Then
+\[
+             O_c=C\setminus\rho(W_{\mathrm{val}}\setminus U)
+\]
+is an open neighborhood of $c$, where $W_{\mathrm{val}}$ is the current valid word
+space. Every representative of a point there belongs to $U$. Different occurrences
+may thus move to different representatives of the same new class, with the maximum of
+finitely many bounds.
+
+\subsection{Transfer with unbounded input grades}
+
+\begin{lemma}[Transfer of requests]\label{lemma:transfer}
+Say a request is supported at a word if a true color there supports it. Fix $u$, an
+index $i$, a cutoff $i-1\le r\le n$ and bounds on grades above $r$. Uniformly over
+sufficient grids, every $i$-request supported sufficiently near $u$ with those bounds
+admits a transfer supported at $u$ in the same grid, retaining all grades above $r$
+and with a common finite bound on all output grades.
+\end{lemma}
+\begin{proof}
+We induct down from the top label case, which is locally constant. Persistence
+handles $r=i-1$. For $r\ge i$ we first prove the corresponding assertion for a
+branch. Every $i$-branch in $\mathcal L_i(\Pi_i(v))$ for $v$ near $u$ with the given
+bounds transfers into $\mathcal L_i(\Pi_i(u))$ with the specified retention and a
+common bound. With the class neighborhoods from the induction hypothesis at $i+1$, we
+apply Lemma~\ref{lemma:compactorder} at $[u]_i$ to the assignment of a witnessing
+template with $[v]_i$ adjoined as a temporary root. Each occurrence can transfer its
+local higher request to one of the selected representatives of its new class. At each
+image vertex we collect the true colors so obtained, pruning unused vertices as
+before. This uses no additional width. The temporary root is discarded and the
+finitely many target classes and their chosen centers give the common bound.
+
+For a whole request we start at $a=r$. While $a>i$, we apply the result at $i+1$ to
+the local higher root request and the branch assertion to the $i$-children with
+cutoff $a$. Let $b$ be a common bound for these outputs, with bounds above $a$ fixed.
+If the maximum input grade at $a$ exceeds $b$, perform these transfers. The vector of
+maxima strictly decreases, since all grades above $a$ agree.
+Lemma~\ref{lemma:uniform} combines the requests with higher bound $b$. The transfer
+definition allows the reset of $h_i$. Otherwise leave the input unchanged for now,
+include $b$ among the input bounds at $a$, and proceed to $a-1$.
+
+Once all higher grades are bounded by $\beta$, we use the local and branch assertions
+at cutoff $i$, preserving all higher grades. If $h_i>H(u,i,\beta)$ lower it to $H$ by
+the uniform grade bound. If $h_i\le H$, use persistence on the entire bounded request
+unchanged. Only finitely many cases were considered, so intersect their neighborhoods
+and take the maximum of their output bounds. This proves the transfer assertion, in
+particular the branch assertion at cutoff $n$ with no initial grade bound.
+\end{proof}
+
+\subsection{Rows and the tagged letter}
+
+The rows of a sufficient grid are all $C_1$ colors true at some word, with their
+support languages. A true color supports only requests realizable at the given word.
+Indeed, choose the higher representatives at each occurrence of a template expansion
+and recurse. Their class comparisons give the required edge comparisons. Call a row
+semantically neutral if it is true somewhere with erased group value one. We first
+establish the side conditions using such rows. Once all the generator tags are in
+place we can compare these rows with the neutral rows computed by \eqref{eq:neutral}.
+
+A branch from $\mathcal L_1(\Pi_1(\varepsilon))$ is supported with $h_1=G_1$ at some
+word of erased value one. Choose the representative $v$ of the higher color at the
+image of its root. We have $\varepsilon\le_1 v$, and the template subtree at that
+image serves all remaining $1$-children above $v$. Thus \eqref{eq:full} attaches the
+needed last coordinate.
+
+For a template of $\Pi_1(c)$ at an atom of erasure $a$, we apply the cycling proof of
+\eqref{eq:mult} with the marked cut $\varepsilon a\varepsilon$ on erasures. On each
+lift the erased sides increase and the marked letter remains $a$. In a tagged word
+the lifted occurrence has some tag, which may vary. Split each true higher color into
+three true factors at the two sides and the single tagged letter. Pass to limits for
+each marking with its factor colors and tag fixed, retaining common limiting classes
+on each side. The two outside templates have the original size and lie in
+$\Pi_1(\varepsilon)$.
+
+At every occurrence of a branch expansion we split the local higher request by
+\eqref{eq:branches}. Each middle local request is realized at a single tagging of
+$a$, so along its edges of index at least two it satisfies exactly the retagging
+conditions of \sect{table}. Between those local requests on the $1$-skeleton the tag is
+free. This gives \eqref{eq:atom} by the preceding paragraph. All higher atom tests
+follow from the singleton property on erasures and the high slot convention.
+
+\subsection{One predecessor for the entire old forest}
+
+At index $i$ let $p$ be idempotent and $a_i=(a,E,h_i)$ an idempotent true color there
+with $h_i<G_i$. Attaching full lower profiles at grades $G_t$ for $t<i$ gives an old
+row $s$. It is true at $p$ by \eqref{eq:full}, semantically neutral, and idempotent
+by \eqref{eq:mult}. Thus \eqref{eq:branches} gives \eqref{eq:splitold}. For the
+enlargement we use $Z=\mathcal L_i(\Pi_i(p))$. Its sandwich $E\Pi_i(p)E$ gives
+\eqref{eq:splitnew} by \eqref{eq:branches}. The lower permissions may be decreased
+from the old full profiles. A high tagged middle has the required support since
+comparison at that index preserves slot emptiness.
+
+For $D\in Z$ let $v$ be the representative of the chosen higher color $c$ at the
+image of its root. Then $p\le_i v$ and $v\sim_{i-1}p$, so $\gamma(v)=1$. The subtree
+there serves the remaining $i$-children. Thus
+\begin{equation}\label{eq:restore}
+          (c,\Pi_i(v),G_i)\quad\text{is true at }v
+          \text{ and supports the restored branch}.
+\end{equation}
+At $i=1$ this is the middle test.
+
+For $i>1$ fix all widths and sufficient caps at indices $\ge i$. There is a threshold
+on $K_{i-1}$ above which every join test holds, uniformly in the sufficient cap at
+$i-1$ and all sufficient lower completions. If this fails, we may choose failures
+with $K_{i-1}\to\infty$, middle branches $D_t$, old requests $R_t$ and witnesses
+$p_t,v_t$. We pass to a subsequence converging to $p,v$ with fixed $a_i,c$, fixed
+upper template for $D_t$ and fixed root image. This is possible since the upper grid
+is fixed. We also take limits of the finitely many representative witnesses of that
+template with $v_t$ for the distinguished occurrence.
+
+Upper truth depends only on this upper grid. Hence $a_i$ is true at $p$,
+$v\sim_{i-1}p$, and \eqref{eq:restore} at $v$ serves all $D_t$ on the subsequence,
+regardless of the sizes of their expansions. The word $p$ is idempotent, so
+$\gamma(v)=1$.
+
+We apply Lemma~\ref{lemma:compactorder} at $[p]_{i-1}$ with neighborhoods preserving
+all true $C_i$ colors. These exist by closedness of the finitely many color
+conditions and the class neighborhood construction. For all late $t$, every forest of
+$(i-1)$-templates above $p_t$, with $[p_t]_{i-1}$ as temporary root, can be relabeled
+into one finite order $F$ above $[p]_{i-1}$ retaining the marks. Remove classes with
+no available colors when forming templates.
+
+The new template is rooted at $[p]_{i-1}$ with marking $\{a_i\}$. Below the root we
+place all strict-chain trees of $F$ starting anywhere, marking a chain by all colors
+true at representatives of its endpoint. The size is fixed and eventually fits
+$K_{i-1}$. It is satisfied above $v$. It permits the retained old root with its
+higher request and \emph{all} its $(i-1)$-children. Each relabeled expansion maps
+into this unfolding by recording strict increases and staying at equalities.
+Different children can reuse any subtree.
+
+For $t'<i-1$ each old branch lies in $\mathcal L_{t'}(\Pi_{t'}(p_t))$. We apply the
+branch assertion in the proof of Lemma~\ref{lemma:transfer} at $p$ with cutoff $n$
+for all late $t$ in their own grids. The transferred branches are available at $v$
+since $\Pi_{t'}(v)=\Pi_{t'}(p)$. By \eqref{eq:full} we can attach all lower full
+profiles at $v$ at the cap grades to \eqref{eq:restore}. This semantically neutral
+row supports the required join, contradicting failure. This proves the uniform
+threshold assertion.
+
+\subsection{Width choices, traces and completion}
+
+We must also serve trees of arbitrary sizes from the input language. The following
+lower bounds on widths are chosen \emph{before any grades}. By compact selection of
+ungraded full profiles using all indices, finitely many words at index $1$ have
+profiles dominating those of every word. Call them anchors.
+
+Given finitely many anchors at $i$, for each $u$ among them use the compact order
+lemma at $[u]_i$ and class neighborhoods preserving feasible ungraded higher
+requests. Such neighborhoods exist by \sect{profiles}. Adjoin $[u]_i$ as temporary
+root to any feasible branch assignment. Its skeleton classes can be reassigned
+increasingly into a fixed finite order above $[u]_i$. Each occurrence can then use a
+representative from the finite cover of its new class. Unfold each finite order into
+trees of strict chains, allowing every starting point. As minimum $K_i$ use the
+largest size needed, at least one. For the next anchors keep the old anchors and
+include all chosen representatives. Continue through $n$.
+
+We now choose $K_n$ meeting its minimum and $G_n\ge|D_n|$. We descend, choosing
+$K_{i-1}$ to meet both its earlier minimum and the join threshold for the already
+fixed upper data, then $G_{i-1}\ge|D_{i-1}|$.
+
+At each anchor the label with all full profiles at cap grades is true by
+\eqref{eq:full}. By downward induction every ungraded $i$-request feasible there has
+a grading it supports. For the local higher root use the same anchor. For each child
+branch use the finite unfolding just constructed, marking the vertices with the full
+higher colors of the chosen representatives. These are higher anchors, so the
+inductive assertion supplies all local higher requests. Equality steps may stay at
+the same template vertex. All branches thus attach to the one full color. At index
+$1$ the dominating anchors serve every realizable ungraded tree.
+
+We install justifications for the generators of all true slices. At the zero vector
+these are the atoms with decreased permissions. Otherwise, at the least positive
+index $i$, a generator is an old true $i$-color advanced one grade or an enlargement,
+with possible decreases, and lower profiles attached at grade zero with possible
+decreases. For an old generator first attach full lower profiles to its old color at
+their cap grades at the same word. This is a true earlier row, so promote. For an
+enlargement use the old row and insertion proved above. There are only finitely many
+distinct choices of the resulting rows, tags, indices and middle languages.
+
+For every true pair $(x,r)$ these trace automata satisfy
+\begin{equation}\label{eq:traceimage}
+               \gamma(x)\in\gamma(\overline{V_r}).
+\end{equation}
+The induction is on vectors. Each generator's group value can be approximated by its
+own tag images. This is exact at atoms, follows by induction at promotions, and uses
+$\gamma(p)=1$ at enlargements. For any valid finite product all prefix product rows
+are true and \eqref{eq:branches} gives the edges \eqref{eq:trace}. Concatenation of
+approximating traces from the generator tags along the path approximates the group
+value of the product. Decreases are allowed at the last transition or directly at a
+single generator. Pass to limits with the finite row fixed, using closedness of the
+trace image. This proves \eqref{eq:traceimage} without assuming any side test.
+
+Every semantically neutral row is consequently neutral by \eqref{eq:compactN}.
+Enlarging the available neutral set preserves the earlier side-test witnesses. The
+anchor rows have nonempty traces. Therefore if every query tree is realizable the
+finite table passes the query test. Proposition~\ref{prop:prescribed} proves the
+converse. Enumerating all finite tables and annotations by length proves
+Lemma~\ref{lemma:finite} and completes the algorithm of Theorem~\ref{thm:transfer}.
+The compact objects and width thresholds occur in the existence proof only.
+
+\section{Computing the neutral-element test}\label{bases}
+
+The proof so far isolates all dependence on the basis in \eqref{eq:neutral}.
+For finite tables and length predicates the test is elementary. For
+classes of groups the same question asks whether a rational set in a
+free group has the identity in its closure. We give the reductions and
+the needed cases of the product theorem, including the part that
+applies to solvable groups.
+
+\subsection{Finite tables and length residues}
+
+\paragraph{Explicit finite bases.} Given finitely many generating group coordinates,
+we take their joint product. Identity reachability in the product with the automaton
+for $V$ decides \eqref{eq:neutral}, since every other coordinate factors through the
+joint one. With a finite list of generating languages one can instead take the
+product of their syntactic morphisms, adjoining all quotients. A finite group with
+all assignments of a finite alphabet is another finite list.
+
+\paragraph{Length congruences.} Projection to length and determinization give a unary
+automaton with computable preperiod $b$ and positive period $d$. The test succeeds if
+zero is accepted or the periodic tail accepts lengths congruent to zero modulo $d$.
+In the latter case large multiples of the least common multiple of $d$ and any
+prescribed modulus work. If neither condition holds, any multiple of $d$ exceeding
+$b$ is a modulus excluding all witnesses. Every $\MOD$ coordinate factors through some
+length modulus by taking a common modulus for its fibers.
+
+\subsection{From an automaton to products of subgroups}
+
+For a pseudovariety $\mathbf H$ of finite groups, that is, a nonempty class closed
+under subgroups, quotients and finite products, allow all assignments into its
+groups. Its coordinates then have image in $\mathbf H$, by taking joint recognizers
+for their fibers and factoring. We work in the free group $F(A)$ with basic
+neighborhoods given by fibers of maps to $\mathbf H$. Every assignment of positive
+letters extends to this free group. Thus \eqref{eq:neutral} means
+$1\in\operatorname{cl}_{\mathbf H}(V)$ in this topology.
+
+An automaton for $V$ effectively gives a finite union of products
+\begin{equation}\label{eq:products}
+               H_1\cdots H_t b
+\end{equation}
+of finitely generated subgroups of $F(A)$ followed by a fixed group word, with the
+same image as $V$ in \emph{every} finite group. After removing empty transitions we
+enumerate the accepting itineraries through strongly connected components, including
+the entry and exit vertices and the intercomponent edges. There are finitely many,
+since the component graph is acyclic.
+
+In a component with entry $o$ choose paths $t_x:o\to x$ and $r_x:x\to o$ with
+$t_o=\varepsilon$. In every finite image the loops at $o$ form a subgroup. They
+generate exactly the images of the subgroup generated by $t_x a t_y^{-1}$ for
+internal edges $x\xrightarrow{a}y$. Each generator is the image of the loop $t_x a
+r_y$ times the inverse image of the loop $t_y r_y$, and the other inclusion
+telescopes. Images of paths to exit $z$ form the loop subgroup times the image of
+$t_z$, by appending $r_z$ or prepending loops. Moving constants rightwards by
+$aH=(aHa^{-1})a$ gives \eqref{eq:products}.
+
+\paragraph{All finite abelian groups.} In the abelianization, \eqref{eq:products} is
+a lattice coset $b+\Lambda$ with $\Lambda$ generated by the subgroup exponent
+vectors. Integer row and column operations (Smith normal form) decide $-b\in\Lambda$.
+For instance, the Euclidean algorithm clears a pivot row and column. If the pivot
+fails to divide a remaining entry, adding its row to the pivot row and clearing again
+decreases the positive pivot. Repetition and induction give the diagonal form with
+successive divisibility. If one coset passes then every finite abelian image contains
+zero. Otherwise each nonzero residual class in the finitely generated abelian
+quotient survives a finite quotient, by the same diagonal form. Their product
+excludes zero on the whole union.
+
+\paragraph{Extension-closed classes.} For the remaining classes we use a
+closed-product property of free groups~\cite{RZ,RZp,AS}. We prove the cases used here
+below, starting with the individual factors. The general statement gives the context.
+For a nontrivial extension-closed pseudovariety of finite groups, a finite product of
+finitely generated subgroups closed in the corresponding topology on a finite-rank
+free group is closed. For all finite groups the original theorem covers products of
+arbitrary finitely generated subgroups. The other two classes used with the
+closed-factor form below, finite $p$-groups and finite solvable groups, are
+extension-closed. Orders multiply in an extension. For solvability, the derived
+series enters the kernel after at most the derived length of the quotient, then
+terminates after at most the derived length of the kernel.
+
+If one computes finite generators of $C_i=\operatorname{cl}_{\mathbf H}(H_i)$, the
+theorem gives
+\begin{equation}\label{eq:closed}
+         \operatorname{cl}_{\mathbf H}(H_1\cdots H_t b)
+                   =C_1\cdots C_t b.
+\end{equation}
+One inclusion is closedness, the other continuity of multiplication. Closure commutes
+with finite unions. For generators $S_i$ of $C_i$, we construct an automaton on
+signed letters for $(S_1\cup S_1^{-1})^*\cdots(S_t\cup S_t^{-1})^* b$. Starting with
+empty loops, we close the empty edges under composition and enclosure by edges with
+mutually inverse labels. This stabilizes because there are finitely many state pairs.
+Each new empty edge expands to a path freely reducing to the identity. Conversely any
+such reduction decomposes by matching the cancellation of the first letter, then
+treating the interior and the suffix. Thus empty reachability decides identity
+membership. For all groups $C_i=H_i$ also follows by completing the finite partial
+permutations of a folded subgroup graph, as detailed next.
+
+\subsection{Computing closed factors from finite graph tests}
+
+We give the inverse-graph construction~\cite{MSW} and the exact reductions needed in
+\eqref{eq:closed}. Let $\mathbf H$ be all finite groups, finite $p$-groups, or finite
+solvable groups. In each case free groups are residually in $\mathbf H$.
+
+To see this, map the generators to $1+X_i$ in noncommuting power series over $\mathbb
+F_p$. In a nontrivial reduced syllable word with exponents $e_j\ne0$, adjacent
+variables distinct, select degree $p^{v_p(e_j)}$ from each syllable. Its coefficient
+there is $e_j/p^{v_p(e_j)}$ modulo $p$ by the characteristic-$p$ power identity, also
+for negative exponents. The resulting monomial has as many runs as syllables, so
+omitting any syllable cannot contribute to it. Truncate above its degree. The group
+$1+I$ for the nilpotent augmentation ideal of this finite algebra has prime-power
+order and detects the word.
+
+For a finitely generated subgroup $H$, its based inverse graph $\Gamma$ is obtained
+by spelling the generators as loops with reverse edges and repeatedly folding two
+edges of the same label out of a vertex, identifying their ends and their reverses.
+This preserves the subgroup of loop labels, since crossing an identification lifts by
+inserting the inverse of one folded edge followed by the other with trivial group
+label. The graph becomes deterministic in each signed letter. In such graphs
+reductions of words on paths are cancellations of reverse edges. A spanning tree
+gives free generators of the loop subgroup, one path out and back around each
+non-tree edge per inverse pair. Indeed collapsing the tree reads the sequence of
+non-tree edges, and a reduced nonempty loop cannot have trivial reduced label because
+of determinism. Membership is decided by following the reduced word.
+
+An extension of a finite inverse graph means an embedding into a permutation action
+on a finite superset, with forward generators acting by a group in $\mathbf H$ and
+reverse generators by their inverses. Every map $\eta:F(A)\to G\in\mathbf H$ gives a
+graph map to the cosets $\eta(H)\backslash G$ by following paths from the base.
+Conversely, if the image of the basepoint in a finite action is $o$, then $\eta(H)$
+fixes $o$. Thus the action map on the graph factors through this coset map, followed
+by $\eta(H)g\mapsto o g$.
+
+Consider the intersection of the vertex kernels of all such maps. There are finitely
+many partitions, and the intersection is attained by a finite product. With an
+extension test this intersection is computable by retaining exactly those partitions
+whose quotient graphs are deterministic inverse graphs admitting extension.
+
+Denote the resulting quotient by $\Delta$, with loop subgroup $C$. Every coset map
+factors through it, so $H\le C\subseteq\operatorname{cl}_{\mathbf H}(H)$. The graph
+$\Delta$ embeds in an action, and $C$ is a free factor of the stabilizer $U$ of its
+base in that action. Indeed restrict to the base orbit and extend a spanning tree of
+$\Delta$ to the full orbit graph. The indicated free bases give the free factor
+assertion.
+
+The topology induced on $U$ is its full pro-$\mathbf H$ topology. For $N\triangleleft
+U$ with $U/N\in\mathbf H$, let $U_0\subseteq U$ be the kernel of the finite action
+and let $N_0$ be the intersection of the finitely many conjugates of $N$ in $F(A)$.
+The group $U_0/(U_0\cap N_0)$ embeds in a product of conjugates of $U/N$. Extension
+closure puts $F(A)/(U_0\cap N_0)$ in $\mathbf H$. This gives the required
+neighborhood inclusion, and restriction gives the other.
+
+The free factor is closed as the fixed set of the continuous retraction killing the
+complementary generators in a Hausdorff group, and its own topology is full by that
+same retraction. Since $U$ is clopen, $C$ is closed and is the required closure.
+
+For all finite groups, every partial injection extends by matching the unused sources
+and targets on the same finite set. Thus $\Delta=\Gamma$. For finite $p$-groups we
+can find $C$ without an extension test. The candidates are the loop subgroups $D$ of
+\emph{all} deterministic inverse quotient graphs of $\Gamma$. The argument above
+proves that one of them is $C$, without needing to compute the intersection first.
+Expressing the generators of $H$ in the spanning-tree basis of each $D$ gives an
+instance of intrinsic density, namely whether $H$ is dense in the full pro-$\mathbf
+H$ topology of $D$. Every passing $D$ lies in the ambient closure by restriction of
+maps. The true closure passes because its induced topology is full. The greatest
+passing subgroup is therefore $C$. Inclusion between candidates is decidable by the
+graph membership test on generators.
+
+For this last density test at $p$ it suffices that the exponent vectors span modulo
+$p$. Failure gives a missing cyclic quotient. Conversely a proper subgroup in a
+finite $p$-group lies in a maximal subgroup of index $p$ which is normal. To see the
+latter fact take a central subgroup of order $p$ (the class equation gives nontrivial
+center). If it is contained in the maximal subgroup pass to the smaller quotient by
+induction. Otherwise it generates the group together with the maximal subgroup, and
+centrality gives the assertion. This proves the procedure uniformly in $p$.
+
+\subsection{A closed-product argument using signed edge counts}
+
+The product step in \eqref{eq:closed} must preserve all intermediate path endpoints.
+Remembering just the product in the extending actions would lose them. We refine that
+product by recording the signed counts of the individual edges traversed in a Cayley
+graph.
+
+Fix a finite collection of inverse graphs that embed in finite $\mathbf H$ actions.
+All vertices are available as endpoints. Choose a prime $p$ with $C_p\in\mathbf H$,
+and let $\pi_1:F(A)\to Q_1$ be the joint image of their extending actions. For all
+three classes under consideration this is possible. The next quotient $Q_{s+1}$ is
+the image of $F(A)$ under
+\[
+ a\ \longmapsto\ \big(\delta_{(1,a)},\pi_s(a)\big)
+    \quad\text{in}\quad
+    \mathbb F_p^{Q_s\times A}\rtimes Q_s .
+\]
+The action moves the basis vector at $(q,a)$ to the one at $(gq,a)$ under $g$. Write
+$\pi_{s+1}$ for this map onto its image. Each step projects to the preceding one and
+stays in $\mathbf H$ by extension and subgroup closure. A word read from the identity
+in the right Cayley graph of $Q_s$ records in its vector the signed counts of the
+directed edges $(q,a):q\to q\pi_s(a)$, counting backwards traversals negatively. This
+follows from the semidirect product multiplication, including the inverse of a
+generator. Parallel edges retain their separate names.
+
+\begin{lemma}[Simultaneous path cancellation]\label{lemma:paths}
+Consider a list of at most $s$ path requirements in these graphs, each with specified
+start and end. If paths can be chosen whose label product is one under $\pi_s$, then
+paths with the same endpoint requirements can be chosen whose product is one \emph{in
+the free group}.
+\end{lemma}
+\begin{proof}
+We induct on $s$. At $s=1$ the extending action forces equal endpoints and the empty
+path works.
+
+For the induction step write $k=s\ge2$ and consider a list of length $k$ witnessed in
+$Q_k$. Shorter lists follow by projection. The concatenated labels give a closed walk
+in $Q_{k-1}$ with all signed edge counts zero modulo $p$. Let $T_i$ be the subgraph
+traced by segment $i$, including its vertices, with both orientations available. Each
+vertex $q$ of $T_i$ has a well-defined vertex of the $i$th inverse graph above it
+along the chosen segment. Indeed, from the segment's starting Cayley vertex $q_0$ and
+prescribed graph start, the value of $q_0^{-1}q$ in the extending action determines
+that vertex. Thus any walk in $T_i$ lifts between the corresponding vertices, by the
+inverse-edge property.
+
+For $k=2$, the signed edge vector of the first segment is supported on edges shared
+with the second. Its boundary is the first endpoint difference. If the two boundary
+vertices are distinct, they must therefore be connected in the intersection, since a
+boundary sums to zero in each connected component. If the endpoints agree, the empty
+walk suffices. A connecting walk lifts in the first graph and its reverse lifts in
+the second. Their labels cancel.
+
+For $k\ge3$ we regard the segments cyclically. If a vertex occurs in three distinct
+segments, mark one occurrence in each of these three. If a vertex occurs in two
+nonconsecutive segments, mark one occurrence in each of those two instead. In either
+case the arcs between consecutive marks start and end at the same Cayley vertex and
+each consists of at most $k-1$ path requirements. Indeed each arc uses the terminal
+part of its first segment and the initial part of its last, and omits at least one
+whole segment.
+
+The endpoint vertices at each mark are fixed in the corresponding inverse graph. The
+projected arc has product one in $Q_{k-1}$. Apply induction to each arc, then
+reassemble, joining the pieces of each split segment at its prescribed vertex. The
+product is one, since cyclically shifting a product equal to one preserves that
+equality.
+
+If neither configuration occurs, the intersections of $T_i$ with its predecessor and
+successor have disjoint vertex sets. The first contains the start of the segment and
+the second contains its end. The signed vector of the segment can be nonzero only on
+shared edges, by the zero total counts. Such edges lie entirely in one or the other
+intersection. Summing the boundary over the first intersection gives zero, yet the
+segment has exactly one of its two endpoints in that set. This contradiction proves
+the induction.
+\end{proof}
+
+For \eqref{eq:closed} the factors $C_i$ obtained above are loop groups of embedded
+inverse graphs. To test a fixed free word $w$ against $C_1\cdots C_t b$, we append a
+path spelling the freely reduced form of $b w^{-1}$ on a line with reverse edges.
+This line embeds in a finite $\mathbf H$ action. Its distinct prefixes are distinct
+free words, so residual finiteness in $\mathbf H$ and a finite product separate them
+in a regular action. Every walk between the prescribed endpoints reads the same group
+element. Membership of $w$ in the closure gives paths satisfying the finite test for
+$Q_{t+1}$. Lemma~\ref{lemma:paths} supplies a genuine product for $w$. This proves
+closedness and hence \eqref{eq:closed}. The first quotient $Q_1$ requires extensions
+of the individual graphs. The iteration removes any further hypothesis on their
+product.
+Together with the graph computation of the closed factors, this
+proves Corollary~\ref{cor:effective}. In the solvable case it proves
+the implication from computability of the subgroup closures to \eqref{eq:neutral}.
+We next recover that group problem from very low levels on streams.
+
+\section{The solvable basis and prosolvable closure}\label{solvable}
+
+For any full group basis as above, uniformly in the alphabet, \eqref{eq:neutral}
+reduces to positive stream separation already at level one. For a fresh letter $\#$
+consider the languages
+\begin{equation}\label{eq:sentinel}
+             \{\#^\infty\},\qquad V\#^\infty .
+\end{equation}
+If \eqref{eq:neutral} fails, extend a witnessing coordinate by sending $\#$ to one. A
+marker $\#$ with prefix of value one separates. If \eqref{eq:neutral} holds, restrict
+any joint coordinate of a proposed separator to $A$, and choose a word of $V$ mapping
+to one. Inserting it before the first stream preserves every true level-one product
+by using the same markers shifted to the right. Thus \eqref{eq:sentinel} is
+inseparable exactly in the case \eqref{eq:neutral}. For a selected family of
+coordinates the same argument works on extending the basis by pullback under erasure
+of $\#$.
+
+\begin{theorem}[The solvable basis]\label{thm:solvable}
+For the basis $\Gsol$, the following seven problems are algorithmically equivalent,
+allowing finite changes of alphabet.
+
+\begin{enumerate}
+\item Deciding \eqref{eq:neutral} on arbitrary regular languages.
+\item Deciding covering uniformly in $k\ge1$ for both $P_k$ and $B_k$ on streams.
+\item Deciding positive level-one separation on streams.
+\item Deciding Boolean level-one membership on streams.
+\item Deciding positive level-one membership on streams.
+\item Deciding whether a finite list of partial injections on a finite set extends to
+permutations of a common finite superset generating a solvable group.
+\item Computing generators for the prosolvable closure of a finitely generated
+subgroup of a finite-rank free group from a finite generating list.
+\end{enumerate}
+
+In items 4 and 5 it suffices to allow, respectively, binary deterministic
+safety languages and their complements.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:transfer} takes us from 1 to 2, and 2 gives 3, 4 and 5. The pair
+\eqref{eq:sentinel} gives 3 to 1, with the answer reversed. The quotient graphs in
+\sect{bases} give 6 to 7, and \eqref{eq:products}--\eqref{eq:closed} give 7 to 1. It
+remains to deduce 6 from each of 4 and 5.
+
+\paragraph{A path language.}
+The partial injections give labeled edges. We add inverse edges with fresh reverse
+letters. It suffices to consider connected components. A common extension restricts
+to embeddings of their graphs, and disjoint union of extensions gives a group
+contained in a product. In a component choose a vertex $o$ and add a new letter $\#$
+defined only as a loop at $o$. Let $K$ be the regular safety language of streams
+following defined paths from $o$. Its deterministic automaton rejects on the first
+undefined instruction and never leaves the rejecting sink. Then
+\begin{equation}\label{eq:safety}
+ \text{extension exists}\quad\Longleftrightarrow\quad K\in B_1
+       \quad\Longleftrightarrow\quad A_{\mathrm{ext}}^\omega\setminus K\in P_1,
+\end{equation}
+where $A_{\mathrm{ext}}$ includes forward, reverse and new letters. Given an
+extension, we use inverse permutations on reverse letters and the identity on $\#$. A
+violation has a letter at a prefix whose action takes $o$ to a vertex where that
+letter is undefined. Every instruction is treated as undefined outside the original
+graph. The first violation is detected and a valid run has none. This is a finite
+union of one-marker products. Complementation gives the middle assertion from the
+last.
+
+Conversely suppose $K\in B_1$. Any expression uses a joint finite solvable coordinate
+$\eta$ and some maximum $h$ of markers. We annotate each letter by its prefix value.
+Its truth depends only on scattered subwords of the annotated stream through length
+$h$, by the gap computation of \sect{intro}. We do not assume $\eta$ maps reverse
+letters to inverses.
+
+Let $L$ be the finite loops at $o$ without $\#$, and $J=\eta(L)$ a subgroup. The
+images of paths to a vertex $v$ without $\#$ form one right coset $J\eta(u_v)$, by
+appending a common return path and prepending loops.
+
+Suppose two different vertices have the same coset. Choose paths $u,v$ to them of
+equal image, and a return $z$ from the end of $v$. By injectivity $uz$ is undefined
+or fails to return to $o$. Since $\eta(uz)=\eta(vz)\in J$, choose $t\in L$ with
+$\eta(uzt)=1$. The path $uzt$ still cannot return to $o$, since $t$ fixes $o$ and
+acts injectively where defined.
+
+All annotations on $uzt$ occur on loops. Those on $u$ occur on a completion, and the
+rest agree with the suffix of $vzt$. A loop $s$ of image one containing every
+annotation occurring on loops can be built by concatenating a witnessing loop for
+each annotation with a loop correcting its image to one. The streams
+\[
+        s^{h+1}\#^\infty,\qquad s^{h+1}uzt\#^\infty
+\]
+agree on all annotated scattered subwords through length $h$. The common prefix
+supplies every string of at most $h$ loop annotations, and the two $\#$ tails begin
+at equal group values. Only the first is legal, a contradiction. The cosets therefore
+distinguish the vertices. Right multiplication by the forward letter images on
+$J\backslash\eta(A_{\mathrm{ext}}^*)$ realizes all prescribed forward edges and
+generates a solvable group. This proves \eqref{eq:safety}.
+
+The same argument works for every pseudovariety of finite groups, since it uses only
+subgroups, quotients and finite products. For the binary restriction we will also
+use solvability of a cyclic extension of a direct power.
+
+\smallskip
+\noindent\emph{Two letters suffice.} We encode the partial instructions by layers.
+The extra instruction tests a failed return while leaving a legal infinite
+continuation after a successful one.
+
+Index the forward and reverse letter types and the extra test letter $\#$ by
+$0,\ldots,m-1$, with $\#$ at $j_*$. The binary graph has vertices $(v,j)$, with $j$
+modulo $m$, and letters $x,y$. The letter $x$ advances the layer cyclically. The
+partial injection $y$ at layer $j$ executes the corresponding old partial injection
+within the layer. Start at $(o,0)$ and let $K'$ be the safety language of paths in
+this graph. All vertices communicate since one can cycle to each required forward or
+reverse instruction. Write $w_j=x^j y x^{m-j}$. On layer zero this executes
+instruction $j$ and returns to layer zero whenever defined.
+
+From a finite solvable extension on a set $T$ with group $G$, extend the binary graph
+on $T\times\mathbb Z/m$ by using the chosen permutations, their inverses and the
+identity for the test layer. Its group is contained in $G^m\rtimes C_m$, hence is
+solvable. The first-violation test again defines the complement of $K'$ in $P_1$.
+
+Conversely let $K'\in B_1$ with joint coordinate $\eta$ and marker bound $h$. We
+apply the loop-coset construction to the binary graph at $(o,0)$ using all defined
+loops. It suffices to prove injectivity on layer zero. If it fails, take $u,v$ with
+equal image to different vertices in that layer, a return $z$ after $v$, and an
+image-correcting loop $t$ as in \eqref{eq:safety}. Every one of $u,v,z,t$ advances
+the layer by zero modulo $m$. Thus $uzt$ is undefined or ends in layer zero away from
+$o$. As before all its annotations occur on loops and $\eta(uzt)=1$. For the
+saturating loop $s$ constructed from these binary loops, the streams
+\[
+         s^{h+1}w_{j_*} x^\infty,\qquad
+         s^{h+1}uzt\,w_{j_*} x^\infty
+\]
+agree on the bounded scattered tests, and only the first is legal. This contradiction
+proves injectivity on layer zero. Right multiplication on the coset space by the
+images of the words $w_j$ for the original forward instructions now provides the
+required solvable extension. This establishes the binary lower bound without any
+independence assumption on group images of coded words.
+\end{proof}
+
+Deciding solvability of a given multiplication table by its derived
+series leaves the quantifier over all finite solvable images untouched.
+Thus Theorem~\ref{thm:solvable} identifies the problem posed
+in~\cite{MO} without resolving it.
+
+\section{Density, abelian refinements and derived length}\label{density}
+
+The quotient-graph argument gives a second way to compute closures. It would suffice
+to decide density of a finitely generated subgroup
+in a finite-rank free group. Indeed, one can take the greatest quotient
+loop subgroup in which the input is intrinsically dense. Conversely a
+closure algorithm decides density by testing the free generators for
+membership in the closure. The trivial free group needs no test.
+
+\subsection{An integral criterion for density}
+
+Let $F_r$ be free on $a_1,\ldots,a_r$, $r>0$, and
+$H=\langle h_1,\ldots,h_m\rangle$. A proper image of $H$ in a finite
+solvable quotient yields a nontrivial affine action with a point fixed
+by $H$. The following matrix eliminates the choice of translation
+module and its characteristic for each fixed linear quotient.
+
+For an epimorphism $\pi:F_r\to D$ onto a finite solvable group, let
+$R_d f(x)=f(xd)$ on integer-valued functions on $D$. These operators
+satisfy $R_d R_e=R_{de}$. We use left actions and function composition
+for the affine calculations. With unknown vectors $v_i\in\mathbb Z^D$,
+define
+\[
+ c(a_i)=v_i,\qquad c(a_i^{-1})=-R_{\pi(a_i)^{-1}}v_i,\qquad
+ c(uv)=c(u)+R_{\pi(u)}c(v).
+\]
+Inverse cancellation gives a well-defined map. Let $J_\pi$ be the integer matrix
+taking $(v_i)_i$ to $(c(h_j))_j$, of size $m|D|$ by $r|D|$. It can be assembled by
+reading the words, adding a signed permutation matrix at each step.
+
+\begin{prop}[Integral criterion]\label{prop:integral}
+The subgroup $H$ is prosolvably dense if and only if every such $J_\pi$ has an
+integral left inverse.
+\end{prop}
+\begin{proof}
+For a fixed $\pi$, failure of an integral left inverse is equivalent by Smith normal
+form to a nonzero kernel modulo some prime $p$. If the rational column rank is
+deficient one may take $p=2$. Otherwise a prime dividing the nonunit Smith factors
+divides every maximal minor and is at most $\max(2,L^{r|D|})$, where
+$L=\max(1,|h_1|,\ldots,|h_m|)$, since the row norms are at most $L$ and the volume of
+the parallelepiped of any square submatrix is at most the product of its row norms.
+
+A kernel vector supplies a homomorphism into the finite solvable semidirect product
+$\mathbb F_p^D\rtimes D$ by $w\mapsto(c(w),\pi(w))$. Its affine action fixes zero for
+$H$ but moves zero for some generator. Thus density fails.
+
+Conversely, if density fails, choose a finite solvable image and a maximal proper
+subgroup containing the image of $H$. The action on its cosets is transitive and
+primitive, since any invariant partition would give an intermediate subgroup by
+stabilizing the part containing the base coset. Divide by the kernel to act
+faithfully.
+
+A minimal nonidentity normal subgroup is abelian, since its derived subgroup is
+characteristic and solvability forces a strict drop. For a nonzero element of that
+subgroup choose a prime $p$ dividing its order. The elements killed by $p$ form a
+nonzero characteristic subgroup, so minimality makes the entire subgroup elementary
+abelian, say $V$ over $\mathbb F_p$. Its orbits form an invariant partition.
+Faithfulness and primitivity give transitivity, and commutativity then makes the
+action regular because an element fixing one point fixes every point.
+
+Identify the set with $V$ using the base coset as zero. Every permutation in the
+image acts by $x\mapsto c_0(w)+\pi(w)x$ since it normalizes translations, where $\pi$
+has finite solvable image $D$ in the linear group. Here $c_0$ vanishes on $H$ and
+some $c_0(a_i)\ne0$. Choose a linear functional $\lambda$ nonzero on that vector. The
+map $\Psi(z)(d)=\lambda(dz)$ intertwines the $D$-action with $R$ over $\mathbb F_p$,
+since $\Psi(gz)(d)=\Psi(z)(dg)$. Applying it to the $c_0(a_i)$ gives a nonzero kernel
+vector of $J_\pi$ modulo $p$.
+\end{proof}
+
+Consequently a computable bound, in terms of the generator list, on the smallest
+$|D|$ witnessing failure would suffice for all seven problems. Conversely a density
+algorithm supplies such a bound by first deciding density and enumerating the
+matrices only on negative inputs. The intrinsic density step for the quotient graphs
+is precisely where the earlier computation for $\Gp$ used a test special to
+$p$-groups. A fixed $D$ needs just one integer computation. No bound on $|D|$ follows
+from the number of columns of that computation.
+
+\begin{example}[What exponent sums miss]
+$H=\langle a,b^2ab^{-1}\rangle$ has full integral abelianization. It is dense for
+every finite $p$-group basis. In the affine action over $\mathbb F_3$ given by
+$a(x)=-x,\ b(x)=x+1$ with function composition, both generators of $H$ fix zero, and
+$b$ does not. The linear group here is $C_2$. The trivial $D$ gives a unimodular
+matrix, whereas for $\pi(a)$ the swap, $\pi(b)=1$, the two block rows of $J_\pi$ are
+$(I,0)$ and $(I,2I-R_{\pi(a)})$. Its determinant is three. Thus a single nontrivial
+linear quotient detects a failure invisible in the exponent sums.
+\end{example}
+
+\subsection{Testing all abelian refinements at once}
+
+\begin{theorem}[Abelian refinements]\label{theorem:refinement}
+Given an epimorphism $\sigma:F_r\to Q$ onto a finite solvable group, one can decide
+whether $J_\pi$ has an integral left inverse for every epimorphism $\pi:F_r\to D$
+onto a finite group with $\sigma=\rho\pi$ and $\ker(\rho:D\to Q)$ abelian. Neither
+the order nor the exponent of the abelian kernel is prescribed.
+\end{theorem}
+\begin{proof}
+Put $K=\ker\sigma$, $T=K/[K,K]$, $E=F_r/[K,K]$. The spanning-tree basis of the finite
+Cayley graph of $Q$ identifies $T$ with a free abelian group and computes its
+coordinates. For each $q\in Q$ choose a word $s_q$ representing it. Every element of
+$E$ is uniquely $t s_q$ for $t\in T$. In $E$, right multiplication by a word $w$
+sends
+\[
+         t s_q\longmapsto (t+\tau(q,w))s_{q\sigma(w)},
+ \qquad \tau(q,w)=[s_q w s_{q\sigma(w)}^{-1}]\in T.
+\]
+Here the brackets take the abelianization in $K$. The identity
+$\tau(q,uv)=\tau(q,u)+\tau(q\sigma(u),v)$ permits us to replace the regular operators
+in the matrix construction by the $|Q|\times|Q|$ monomial matrices
+\[
+         (R_w f)(q)=X^{\tau(q,w)}f(q\sigma(w))
+\]
+over the Laurent ring $\mathbb Z[T]$. This gives a finite rectangular matrix $J$ with
+$r|Q|$ columns. We claim that every refinement passes exactly when the minors of size
+$r|Q|$ generate the unit ideal.
+
+If the minors generate the unit ideal, let $S$ run over the row selectors giving
+square matrices $SJ$, and choose $b_S$ with $\sum_S b_S\det(SJ)=1$. Then $\sum_S
+b_S\operatorname{adj}(SJ)S$ is a left inverse over the ring.
+
+In any indicated refinement the image of $K$ is abelian, so $[K,K]\subseteq\ker\pi$.
+Thus $D$ is a quotient of $E$ by a finite-index subgroup of $T$ normal in $E$.
+Substituting translation of functions on that finite abelian quotient of $T$ for each
+monomial recovers $J_\pi$ and an integral left inverse. This convention translates
+the argument by the exponent of the monomial.
+
+Conversely a proper ideal here admits a homomorphism to a finite field killing the
+ideal. To see this, pass to a maximal ideal containing it. The resulting field is
+finitely generated as a ring over $\mathbb Z$. Choose a maximal algebraically
+independent subset of the generators over the prime field. Over the polynomial ring
+in these elements with coefficients in $\mathbb Z$ in characteristic zero or $\mathbb
+F_p$ otherwise, invert one nonzero element clearing the denominators in the remaining
+monic equations. The field is integral over this localization. A subring over which a
+field is integral is a field, by applying a monic equation to the inverse of a
+nonzero element.
+
+In characteristic zero a prime not dividing all coefficients of the inverted
+polynomial stays a nonunit. In positive characteristic with a variable present, an
+irreducible in that variable not dividing the inverted polynomial stays a nonunit.
+Infinitely many such irreducibles exist by factoring one plus the product of any
+proposed full list. Thus only a finite extension of a prime field of positive
+characteristic is possible.
+
+The specialization therefore gives a character $\chi:T\to k^\times$ into this finite
+field, and a nonzero null vector for the evaluated matrix. Put $m=|k^\times|$. The
+quotient $E/mT$ is an allowed finite refinement. A vector $f$ in one input block over
+$Q$ lifts to the function $t s_q\mapsto\chi(t)f(q)$ on this quotient. The displayed
+multiplication law intertwines the specialized operators with the regular ones. The
+lifted vector is therefore a nonzero kernel vector over $k$ for this refinement. An
+integral left inverse is impossible.
+
+The ideal test terminates by interleaving enumeration of Laurent combinations equal
+to one with enumeration of finite fields and nonzero choices of the variables killing
+all minors. With fewer rows than columns the ideal is zero.
+\end{proof}
+
+Taking $Q=1$ handles every abelian linear image at once. For arbitrary $Q$ the
+remaining universal quantifier is still over finite solvable $Q$. A computable bound
+in terms of the generator list on the least order of a failing $Q$, when one exists,
+is again necessary and sufficient for a decision algorithm. Indeed a failure for $D$
+is also a failure of the combined test at $Q=D$, and the converse was just proved.
+A bound allows a finite enumeration of tables and generating tuples.
+Conversely a density decision would allow an unbounded search for the
+first failing $Q$ only on inputs already known to be negative. No such
+bound is proved here.
+
+\subsection{No absolute bound on derived length}
+
+There are two places one might try a fixed bound on derived length, in the group test
+for density and in the choice of predicates for a language. We give separate examples
+for the two questions.
+
+\begin{prop}[First failure at a prescribed derived length]\label{prop:depth}
+For every $d\ge1$ there exists a two-generator subgroup of $F_2$ mapping onto the
+image of $F_2$ under every map to a group of derived length at most $d$, yet failing
+in a finite group of derived length $d+1$. Write $G^{(0)}=G$,
+$G^{(i+1)}=[G^{(i)},G^{(i)}]$.
+\end{prop}
+\begin{proof}
+We first obtain a finite $2$-group $D$ generated by two elements and of derived
+length $d$. The free group on $a,b$ contains another free pair in its commutator
+subgroup. Indeed $b_i=a^i b a^{-i}$ for $0\le i\le3$ freely generate by reduced
+words, and $b_0 b_1^{-1},b_2 b_3^{-1}$ give the pair. Iteration and the power-series
+construction above yield a finite $2$-group image with nontrivial $(d-1)$st derived
+subgroup. Taking the quotient by its $d$th derived subgroup gives the required group.
+Indeed, a nontrivial finite $2$-group has nontrivial center, so induction on the
+order proves solvability and the $d$th term is properly smaller than the preceding
+one.
+
+In the regular module over $\mathbb F_3$ take an irreducible summand $V$ on which
+$D^{(d-1)}$ acts nontrivially. Such a summand exists since averaging a projection
+onto any invariant subspace over $D$ gives an invariant complement and the regular
+action is faithful. In $G=V\rtimes D$ we have $G^{(d)}=V$. Indeed at each of the
+first $d$ steps the commutators of $V$ with the current derived subgroup of $D$ span
+a nonzero $D$-invariant subspace of $V$, hence all of $V$.
+
+We lift the two generators $x,y$ of $D$ to elements of $G$ whose
+affine actions on $V$ have no common fixed point. For each $z\in V$
+just one pair of translations, $(z-xz,z-yz)$, fixes $z$. Thus at most
+$|V|$ of the $|V|^2$ pairs are excluded. The subgroup generated by
+the lifts projects onto $D$, so its intersection with $V$ is an
+invariant subspace. If this intersection is $V$, the lifts generate $G$.
+If the intersection were zero the subgroup would have order $|D|$ and would fix the
+average of the orbit of zero, a contradiction.
+
+We multiply each of the two free generators on the left by a word in $F_2^{(d)}$
+whose image cancels its translation. These words exist by surjectivity onto $G$. The
+two modified generators generate the desired subgroup. Their images in $G$ fix zero,
+whereas modulo $F_2^{(d)}$ they are the original generators. In any group of derived
+length at most $d$ the correcting words thus vanish. In particular checking the
+combined Laurent test only for $Q$ of derived length at most $d-2$ misses this
+failure when $d\ge2$, since the abelian refinement and the affine witness add at most
+two layers.
+\end{proof}
+
+\begin{example}[A metabelian test and a quotient of order $24$]
+Take $d=2$ and $c=[[a,b],[a,b^{-1}]]$, using $[x,y]=xyx^{-1}y^{-1}$. The words $a,cb$
+still generate the full image in every metabelian quotient. On $\{0,1,2,3\}$ use
+right actions $a=(0\ 1)$ and $b=(0\ 1\ 2\ 3)$, which generate $S_4$ by conjugating
+the transposition around the cycle. Here $c=(0\ 3)(1\ 2)$ and $cb=(1\ 3)$, so $a,cb$
+generate the stabilizer of $2$. The normal chain through $A_4$ and the Klein four
+group has abelian factors. The Klein four group acts regularly on the four points. Identifying
+it with $\mathbb F_2^2$ and taking $2$ as origin, the stabilizer acts
+faithfully by permuting the three nonzero vectors. The resulting linear
+quotient is $S_3$, equivalently the action on the three partitions into
+two pairs. It gives a failure of the integral criterion in characteristic
+two.
+\end{example}
+
+\begin{prop}[No fixed cutoff for binary streams]\label{prop:streamdepth}
+For every $d\ge1$ there is a binary safety language in $B_1(\Gsol)$ whose complement
+is in $P_1(\Gsol)$, neither definable at \emph{any} finite level over the groups of
+derived length at most $d$.
+\end{prop}
+\begin{proof}
+Take a nontrivial finite solvable group $G$ of derived length greater than $d$ and
+use its right regular action, with one instruction for each group element. The test
+instruction is defined only at the identity. Use the binary layer construction after
+\eqref{eq:safety}. The positive and Boolean assertions follow from the
+first-violation test.
+
+Suppose there were a defining test at a finite level over the smaller class,
+complementing if necessary. It uses a single finite coordinate $\theta$ in that
+class. On words over the complete instructions let $\alpha$ map to $G$ by the action,
+and $\delta$ map to the group of $\theta$ via the binary codes. If $\delta(u)=1$,
+sufficiently large consecutive powers of the code of $u$ have the same finite type at
+the precision of the test by the proof of \eqref{eq:powers}. This works in all
+contexts. If $\alpha(u)\ne1$, choose such an exponent $m$ divisible by the order of
+$\alpha(u)$. Write $c(u)$ for the concatenated binary code. The streams \[ c(u)^m
+w_{j_*}x^\infty,\qquad c(u)^{m+1}w_{j_*}x^\infty \] differ in legality, since only
+the first reaches the identity for the test instruction. Thus
+$\ker\delta\subseteq\ker\alpha$, so $G$ is a quotient of the image of $\delta$ as in
+\sect{intro}, a contradiction. This excludes an absolute cutoff, leaving open
+input-dependent computable bounds.
+\end{proof}
+
+\section{When membership in the basis is decidable}\label{negative}
+
+\begin{theorem}[Limits of a membership oracle]\label{thm:negative}
+There exists a fixed quotient-closed Boolean group basis over two
+letters, generated by selected prime-cyclic coordinates, with decidable
+basis membership and undecidable membership on streams for both $P_1$
+and $B_1$. The same conclusions hold for the full basis of a decidable
+pseudovariety of metabelian groups. Both examples also have undecidable
+level-one separation and covering.
+\end{theorem}
+
+We prove the two assertions separately. Both reductions use the
+undecidability of halting on empty input. Indeed, such a decider would
+also decide halting of a program on its own code, by incorporating the
+input in the program. Running forever precisely when that decider
+predicts a halt gives a contradiction on the resulting program's own
+code.
+
+\subsection{Selected prime cycles}
+
+Fix $A=\{a,b\}$ and number machines by $i\ge0$. At stage $s$ let $k_s$ be the
+least positive integer strictly larger than all earlier choices and different
+from $k_i$ modulo every already issued prime $p_i$. Such integers exist since
+one can choose an allowed residue for each prime and apply the Chinese
+remainder theorem. Each unserved $i\le s$ seen to halt within $s$ steps now
+receives, in increasing order of $i$, the least unused prime
+$p_i>\max(2,s,k_s)$ and the coordinate
+\[
+        \eta_i(a)=1,\qquad \eta_i(b)=-k_i
+               \quad\text{in }\mathbb Z/p_i\mathbb Z.
+\]
+Let the basis consist of the languages recognized by finite products of issued
+coordinates, including the empty product. It is quotient-closed and Boolean.
+Membership is decidable. For syntactic monoid size $m$, simulation through stage $m$
+suffices, followed by a test for recognition by the joint coordinate issued so far.
+The syntactic monoid can be found as the transition monoid of the minimal complete
+automaton. Testing recognition amounts to checking constancy of acceptance on each
+fiber in a product automaton. Indeed $a$ generates the full product for every finite
+subfamily by coprimality. A syntactic quotient of size $m$ kills every factor of
+prime order larger than $m$, so later issues cannot matter.
+
+Finite simulation determines $k_e$. Let $x_e=(a^{k_e}b)^\infty$. If machine $e$
+halts, its coordinate detects any deviation from this stream. Permit $a$ only at
+prefix residues $0,\ldots,k_e-1$ and $b$ only at $k_e$. These rules force the stream
+by induction and the violation language lies in $P_1$.
+
+If it never halts then $k_e-k_i$ is nonzero modulo every issued prime. This follows
+by avoidance for earlier issues and by the strict prime bound for issues from stage
+$e$ onward. Hence $a^{k_e}b$ generates every finite joint image. In the annotated
+stream every letter at every group value occurs infinitely often. The same holds on
+$a x_e$. Their annotated scattered subwords are identical at every finite budget, yet
+they are different streams. Therefore
+\begin{equation}\label{eq:cycles}
+ \{x_e\}\in B_1\quad\Longleftrightarrow\quad
+ A^\omega\setminus\{x_e\}\in P_1\quad\Longleftrightarrow\quad
+          \text{machine }e\text{ halts}.
+\end{equation}
+This is a single fixed basis with decidable membership. The restriction to selected
+letter assignments is crucial here. Allowing all assignments to all finite abelian
+groups gives the decidable case of \sect{bases}. Both separation and covering would
+decide membership by the complement query.
+
+\paragraph{A finite basis presented by a program.}
+If the algebra itself is promised finite but presented only by a membership program,
+uniformity still fails. For a given machine take the trivial basis if it never halts,
+and otherwise the coordinate $a\mapsto1,\ b\mapsto-1$ modulo the first prime greater
+than both two and its halting time. On a language of syntactic size $m$ simulate
+through time $m$. A later prime cannot recognize a nonconstant language of that size.
+If a halt is seen, check recognition in the specified coordinate.
+
+Thus this supplies a total membership program uniformly. The singleton $(ab)^\infty$
+belongs to $B_1$ and its complement to $P_1$ in the halting case by the prefix rules.
+In the trivial case $(ab)^\infty$ and $a(ab)^\infty$ agree on every scattered
+subword. This proves nonuniformity even with the finiteness promise, without
+affecting the explicitly tabulated case.
+
+\subsection{A decidable pseudovariety of metabelian groups}
+
+We now impose closure under all assignments of letters to group elements. Auinger and
+Steinberg~\cite{AS03} exhibited the separation between group membership and extension
+of partial permutations for a class of solvable groups. We give an explicit
+metabelian construction and a reduction to level-one stream languages.
+
+\paragraph{The generating groups.}
+Let $p_i$ enumerate in increasing order the primes congruent to $3$ modulo $4$. There
+are infinitely many, since four times the product of any proposed complete list minus
+one has a prime divisor congruent to $3$ modulo $4$ outside the list. We include
+every cyclic group of order $2p_i$. If machine $i$ halts at step $t$, also include
+\[
+         G_i=\mathbb F_{q_i}\rtimes C_{2p_i},
+\]
+where the cyclic factor acts by a scalar of order $2p_i$ and $q_i>t$ is a prime
+congruent to $1$ modulo $4p_i$. Such a choice is effective. For $p=p_i$ take $u$ to
+be the product of $2p$ and all primes $\le t$. A prime divisor $q$ of
+$(u^{2p}+1)/(u^2+1)$ divides neither $u$ nor $2p$. If $u^2=-1\bmod q$, evaluating the
+alternating quotient gives $p\bmod q$, impossible. Thus the order of $u\bmod q$ is
+$4p$, and its square gives the desired scalar. We take the least such prime divisor.
+In particular no $q_i$ is a $p_j$.
+
+Let $\mathbf U$ consist of all quotients of subgroups of finite products of these
+groups. This is a pseudovariety since a subgroup of a quotient lifts to a subgroup.
+All its groups have abelian derived subgroup.
+
+Membership of a group of order $m$ is decidable. In any presentation of it as such a
+quotient, project away the translation factors with $q_i>m$. The kernel on the
+presenting subgroup has order divisible only by primes greater than $m$ and hence
+maps trivially. The remaining cyclic factors of order $2p_i$ can be split into
+factors of orders $2,p_i$, and again those of order greater than $m$ discarded. Only
+finitely many types of factors remain, all computable by simulating machines with
+$p_i<m$ through time $m$ (since $q_i>p_i$), and including the available cyclic
+factors.
+
+For any finite list of types there is a finite product bound. It suffices to choose
+a lift for each of the $m$ quotient elements and restrict to the subgroup they
+generate. Repeated coordinates of a given type with identical tuples of generators
+can be dropped, leaving at most $|G|^m$ copies of type $G$. Enumeration of subgroups
+and homomorphisms tests the remaining finite possibilities. Thus full basis
+membership is decidable by the syntactic monoid, since recognition by a group implies
+that the syntactic monoid divides it.
+
+\paragraph{Two words detecting a missing factor.}
+For each $i$ define
+\[
+ F_i(X)=\frac{X^{p_i}+1}{X+1},\qquad C_i(X)=\frac{F_i(X)-1}{X-1}.
+\]
+These are integral polynomials since $p_i$ is odd. Let $z=aba^{-1}b^{-1}$. In a
+metabelian group write $X$ for conjugation by $a$ on the abelian derived subgroup. A
+polynomial acting on $z$ means a product of the corresponding conjugates with signed
+integer powers. Thus
+\[
+     w_i=(C_i(X)z)b,\qquad [a,w_i]=F_i(X)z
+\]
+are given by ordinary signed words, the second identity following by commuting $a$
+past the initial derived-subgroup factor.
+
+If $i$ never halts then in every image in $\mathbf U$ the elements $a,w_i$ generate
+the same subgroup as $a,b$. Lift any pair to a presenting subgroup of a product. In a
+noncyclic factor $G_j$ we have $j\ne i$, and conjugation on the translation line is a
+scalar $\lambda$ of order dividing $2p_j$. The scalar $F_i(\lambda)$ is nonzero. A
+root other than $-1$ would have order $2p_i$ in this odd characteristic and at $-1$
+the value is $p_i\ne0$.
+
+Therefore $F_i(X)$ is injective on the derived subgroup of the product. On the finite
+additive subgroup generated by all $X^k z$ it is an automorphism. Consequently the
+conjugates of $[a,w_i]$ by powers of $a$ generate that same additive subgroup. This
+recovers $C_i(X)z$ and hence $b$ inside $\langle a,w_i\rangle$. The assertion
+descends to the quotient.
+
+If $i$ halts, use $G_i$ with $a$ the specified scalar $\lambda$ and $b$ translation
+by one. Then $z$ translates by $\lambda-1$ and $w_i$ translates by $F_i(\lambda)=0$.
+The elements $a,w_i$ fix zero while $b$ moves it.
+
+To return to streams, form loops reading $a,w_i$ at a basepoint and a path reading
+$b$ from there to a distinct point, interpreting inverses by reverse edges. We
+enumerate the finitely many vertex identifications keeping these two points distinct
+and giving deterministic inverse graphs. Some such graph extends in $\mathbf U$
+exactly when machine $i$ halts. In the halting case, use the affine action as a right
+action $x\cdot g=g^{-1}(x)$ and identify coincident vertices along the paths.
+Inversion preserves the stabilizer of zero, so the two loop words return to zero and
+$b$ does not. In the other case any extension would make $b$ fix the basepoint by the
+generation assertion.
+
+The argument for \eqref{eq:safety} applies to $\mathbf U$ without the binary
+encoding. Thus the finite list of quotient graphs gives a reduction to $B_1$
+membership of safety languages, or $P_1$ membership of their complements,
+with only two forward letters,
+their reverses and the test letter. The complement query again rules out separation
+and covering algorithms. This completes the proof of Theorem~\ref{thm:negative}. This
+counterexample uses a proper subclass of the solvable groups. It leaves the case of
+all finite solvable groups undecided.
+
+\section{Scope of the algorithm and finite checks}\label{checks}
+
+Theorem~\ref{thm:transfer} gives one finite structure for an input level
+and a fixed labeling. Its size is determined by the successful search
+in \sect{stream}. The proof gives no complexity bound. For $\Gsol$ the
+remaining question can be stated entirely in terms of the Laurent
+matrices of Theorem~\ref{theorem:refinement}. Is there a computable
+bound, in terms of the input words, on the order of some quotient $Q$
+at which the test fails whenever the subgroup is not dense?
+Proposition~\ref{prop:depth} rules out restricting the search to
+a fixed derived length. It leaves an input-dependent bound open.
+
+The companion program \texttt{verify.py} checks finite instances of
+the constructions. It compares direct and compositional gap types on
+words and ultimately periodic streams, and compares linked-pair
+acceptance with reachability on periodic runs. For fixed coordinates
+and marker budgets it enumerates joint truth vectors for several
+covering examples. It also checks ordered cuts, neutral powers and a
+four-exit construction in two finite type monoids at level three.
+In one of these monoids the common lower class is neutral but is
+not idempotent. Small template monoids test multiplication,
+restriction and the strict ideal decrease in the enlargement argument.
+
+On the group side the checks compare signed edge counts with free
+cancellation, follow coset collisions and binary instructions, and
+evaluate the integral and specialized matrices on finite examples.
+They include the character lift for a two-element quotient, the
+$S_4$ example and finite instances of the prime and affine
+constructions. The compactness arguments, unbounded search termination
+and halting reductions are proved in the text. The program neither
+implements the general certificate search nor decides prosolvable
+closure.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\small
+\pdfbookmark[1]{References}{references}
+\raggedright
+\setlength{\itemsep}{3pt plus 1pt}
+\bibitem{AS03}
+K.~Auinger and B.~Steinberg.
+On the extension problem for partial permutations.
+\emph{Proceedings of the American Mathematical Society}
+\textbf{131}(9) (2003), 2693--2703.
+\doi{10.1090/S0002-9939-03-06860-6}.
+
+\bibitem{AS}
+K.~Auinger and B.~Steinberg.
+The geometry of profinite graphs with applications to free groups
+and finite monoids.
+\emph{Transactions of the American Mathematical Society}
+\textbf{356}(2) (2004), 805--851.
+\doi{10.1090/S0002-9947-03-03358-0}.
+
+\bibitem{EG}
+M.~Etedadialiabadi and S.~Gao.
+\emph{Extension properties for partial permutations}.
+Preprint (2026). \href{https://arxiv.org/abs/2610.04870}{arXiv:2610.04870}.
+
+\bibitem{L}
+W.~Li and ChatGPT (OpenAI).
+\href{https://github.com/VictorLiwentao/math/tree/main/docs/research-notes/regular-languages/dot-depth}{\emph{Separation at Every Half Level of Concatenation Hierarchies with Finite or Group Bases}}.
+Research manuscript (2026).
+
+\bibitem{MSW}
+S.~Margolis, M.~Sapir and P.~Weil.
+Closed subgroups in pro-$\mathbf V$ topologies and the extension problem
+for inverse automata.
+\emph{International Journal of Algebra and Computation}
+\textbf{11}(4) (2001), 405--445. \doi{10.1142/S0218196701000498}.
+
+\bibitem{F}
+Q.~Peng and P.~Wu.
+\emph{Covering, Separation, and Membership at All Positive Integer Levels Over a Group Basis}.
+Preprint (2026). \doi{10.5281/zenodo.25776891}.
+
+\bibitem{I}
+Q.~Peng and P.~Wu.
+\emph{Uniform Decidability of Covering, Separation, and Membership for All Positive Integer Levels of the First-Order Alternation Hierarchy on Infinite Words}.
+Preprint (2026). \doi{10.5281/zenodo.25777864}.
+
+\bibitem{PP}
+D.~Perrin and J.-E.~Pin.
+First-order logic and star-free sets.
+\emph{Journal of Computer and System Sciences}
+\textbf{32}(3) (1986), 393--406.
+\doi{10.1016/0022-0000(86)90037-1}.
+
+\bibitem{PPZ}
+T.~Pierron, T.~Place and M.~Zeitoun.
+Quantifier alternation for infinite words.
+In \emph{Foundations of Software Science and Computation Structures}
+(FoSSaCS 2016), Lecture Notes in Computer Science \textbf{9634},
+Springer, 234--251. \doi{10.1007/978-3-662-49630-5_14}.
+
+\bibitem{PZ}
+T.~Place and M.~Zeitoun.
+Separation and covering for group based concatenation hierarchies.
+In \emph{34th Annual ACM/IEEE Symposium on Logic in Computer Science}
+(LICS 2019), IEEE, 1--13. \doi{10.1109/LICS.2019.8785655}.
+
+\bibitem{Succ}
+T.~Place and M.~Zeitoun.
+Adding successor: A transfer theorem for separation and covering.
+\emph{ACM Transactions on Computational Logic}
+\textbf{21}(2) (2020), article~9, 1--45.
+\doi{10.1145/3356339}.
+
+\bibitem{RZ}
+L.~Ribes and P.~A.~Zalesski\u{\i}.
+On the profinite topology on a free group.
+\emph{Bulletin of the London Mathematical Society}
+\textbf{25}(1) (1993), 37--43. \doi{10.1112/blms/25.1.37}.
+
+\bibitem{RZp}
+L.~Ribes and P.~A.~Zalesski\u{\i}.
+The pro-$p$ topology of a free group and algorithmic problems in semigroups.
+\emph{International Journal of Algebra and Computation}
+\textbf{4}(3) (1994), 359--374. \doi{10.1142/S021819679400004X}.
+
+\bibitem{S}
+I.~Simon.
+Factorization forests of finite height.
+\emph{Theoretical Computer Science} \textbf{72}(1) (1990), 65--94.
+\doi{10.1016/0304-3975(90)90047-L}.
+
+\bibitem{MO}
+B.~Steinberg.
+\href{https://mathoverflow.net/questions/156761}{Computing the pro-solvable closure of a finitely generated subgroup of a free group}.
+\emph{MathOverflow}, question 156761 (2014).
+
+\bibitem{W}
+H.~Wu and L.~Zhao.
+\emph{Every Level of the Dot-Depth Hierarchy Is Decidable}.
+Preprint (2026). \href{https://arxiv.org/abs/2612.46894}{arXiv:2612.46894}.
+\end{thebibliography}
+\end{document}
